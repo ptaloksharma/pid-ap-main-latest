@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PID-AP Platform Matrix — ECC Blueprint</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  body { background-color: #08090c; }
+  .grid-bg {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(139,92,246,0.14), transparent 40%),
+      radial-gradient(circle at 85% 0%, rgba(16,185,129,0.10), transparent 40%),
+      linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(6px);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255,255,255,0.18);
+    box-shadow: 0 16px 40px -12px rgba(0,0,0,0.6);
+  }
+  .tab-btn { transition: all 0.15s ease; }
+  .tab-btn.active-extraction { background: rgba(96,165,250,0.15); color: #93c5fd; border-color: rgba(96,165,250,0.4); }
+  .tab-btn.active-coding     { background: rgba(52,211,153,0.15); color: #6ee7b7; border-color: rgba(52,211,153,0.4); }
+  .tab-btn.active-constraints{ background: rgba(244,114,182,0.15); color: #f9a8d4; border-color: rgba(244,114,182,0.4); }
+  .tab-btn.active-all        { background: rgba(255,255,255,0.10); color: #f4f4f5; border-color: rgba(255,255,255,0.25); }
+  .pill {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+    padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.04); color: #a1a1aa;
+  }
+  .fade-in { animation: fadeIn 0.25s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="grid-bg text-zinc-200 min-h-screen antialiased">
+
+  <!-- ── Top nav ─────────────────────────────────────────────────────── -->
+  <header class="border-b border-white/10 sticky top-0 z-30 backdrop-blur-lg bg-[#08090c]/80">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 via-blue-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-violet-500/20">
+          <i class="fa-solid fa-diagram-project text-black text-sm"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-white tracking-tight leading-none">PID-AP Platform Matrix</div>
+          <div class="text-[11px] text-zinc-500 leading-none mt-0.5">ECC Blueprint — Extraction · Coding · Constraints</div>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs text-zinc-500">
+        <span class="pill">Accounts Payable Automation</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Hero ────────────────────────────────────────────────────────── -->
+  <section class="max-w-6xl mx-auto px-6 pt-16 pb-10">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 pill mb-5">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+        Architecture Overview — Presentation Layer
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">
+        PID-AP <span class="bg-gradient-to-r from-violet-400 via-blue-400 to-emerald-400 bg-clip-text text-transparent">Platform Matrix</span>
+      </h1>
+      <p class="mt-5 text-zinc-400 text-base sm:text-lg leading-relaxed">
+        The <span class="text-zinc-200 font-medium">ECC Blueprint</span> — Extraction, Coding, Constraints —
+        is the three-pillar architecture governing how PID-AP turns raw invoices
+        into validated, policy-compliant records ready for human approval.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <div class="flex items-center gap-2 text-xs text-zinc-400 border border-white/10 rounded-full px-3 py-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Extraction Layer
+        </div>
+        <i class="fa-solid fa-arrow-right text-zinc-700 self-center text-xs"></i>
+        <div class="flex items-center gap-2 text-xs text-zinc-400 border border-white/10 rounded-full px-3 py-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Coding / Execution Layer
+        </div>
+        <i class="fa-solid fa-arrow-right text-zinc-700 self-center text-xs"></i>
+        <div class="flex items-center gap-2 text-xs text-zinc-400 border border-white/10 rounded-full px-3 py-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span> Constraints Layer
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Filter tabs ─────────────────────────────────────────────────── -->
+  <section class="max-w-6xl mx-auto px-6">
+    <div id="tab-bar" class="flex flex-wrap gap-2 border-y border-white/10 py-4">
+      <button data-filter="all" class="tab-btn active-all text-xs font-semibold px-4 py-2 rounded-full border border-white/10 text-zinc-300">
+        <i class="fa-solid fa-layer-group mr-1.5 opacity-70"></i>All Capabilities
+      </button>
+      <button data-filter="extraction" class="tab-btn text-xs font-semibold px-4 py-2 rounded-full border border-white/10 text-zinc-400">
+        <i class="fa-solid fa-file-import mr-1.5 opacity-70"></i>Extraction
+      </button>
+      <button data-filter="coding" class="tab-btn text-xs font-semibold px-4 py-2 rounded-full border border-white/10 text-zinc-400">
+        <i class="fa-solid fa-microchip mr-1.5 opacity-70"></i>Coding / Execution
+      </button>
+      <button data-filter="constraints" class="tab-btn text-xs font-semibold px-4 py-2 rounded-full border border-white/10 text-zinc-400">
+        <i class="fa-solid fa-gavel mr-1.5 opacity-70"></i>Constraints
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Capability cards ────────────────────────────────────────────── -->
+  <section class="max-w-6xl mx-auto px-6 py-12">
+    <div id="card-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      <!-- EXTRACTION -->
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="extraction">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-file-import text-blue-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Automated Document Ingestion</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          High-throughput ingestion pipelines handling raw financial and
+          operational files into the platform.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">High-throughput</span>
+          <span class="pill">Multi-format</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="extraction">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-layer-group text-blue-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Dual-Model Extraction Layer</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Structured asset and field identification utilizing optimized
+          visual and text parsing.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Visual parsing</span>
+          <span class="pill">Text parsing</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="extraction">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-table-cells text-blue-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Schema Validation &amp; Normalization</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Transforming disparate raw data extracts into unified,
+          schema-compliant JSON outputs.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Schema-compliant</span>
+          <span class="pill">Unified output</span>
+        </div>
+      </div>
+
+      <!-- CODING / EXECUTION -->
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="coding">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-diagram-project text-emerald-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Decoupled Pipeline Architecture</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Isolating core system execution scripts completely away from
+          fragile business domain rules.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Isolated execution</span>
+          <span class="pill">Modular</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="coding">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-server text-emerald-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Multi-Engine Runtime Routing</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          System environment auto-detection capable of switching processing
+          tasks dynamically across configurations.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Auto-detect</span>
+          <span class="pill">Dynamic routing</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="coding">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-chart-line text-emerald-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Audit Trail Telemetry Logging</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Low-overhead asynchronous engine logging capturing input parameters
+          and operational outputs into decoupled relational database storage.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Async logging</span>
+          <span class="pill">Relational storage</span>
+        </div>
+      </div>
+
+      <!-- CONSTRAINTS -->
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="constraints">
+        <div class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-shield-halved text-pink-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Pre-LLM Policy Interception</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          A highly performant runtime guardrail layer that validates
+          transactions before passing payloads to heavy processing modules.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Deterministic</span>
+          <span class="pill">Zero LLM exposure</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="constraints">
+        <div class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-list-check text-pink-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Pydantic v2 Contract Enforcement</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Structural type-checking and business rule enforcement executed
+          deterministically at the system boundary.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Pydantic v2</span>
+          <span class="pill">Typed boundaries</span>
+        </div>
+      </div>
+
+      <div class="capability-card card fade-in rounded-2xl p-6" data-category="constraints">
+        <div class="w-10 h-10 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-scale-balanced text-pink-400"></i>
+        </div>
+        <h3 class="text-white font-semibold text-[15px] mb-2">Corporate Policy Threshold Enforcement</h3>
+        <p class="text-zinc-400 text-sm leading-relaxed mb-4">
+          Configurable tolerance rules — vendor match confidence, amount
+          variance, tax variance — enforced deterministically at the
+          validation layer before any invoice reaches human approval.
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="pill">Configurable</span>
+          <span class="pill">Human-in-the-loop</span>
+        </div>
+      </div>
+
+    </div>
+
+    <p id="empty-state" class="hidden text-center text-zinc-500 text-sm py-16">
+      No capabilities in this category.
+    </p>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────────────────── -->
+  <footer class="border-t border-white/10 mt-8">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-600">
+      <span>PID-AP Platform Matrix — architecture overview, presentation layer only. No live data, no backend.</span>
+      <span class="flex items-center gap-1.5">
+        <i class="fa-solid fa-circle text-[6px] text-emerald-500"></i> Standalone static document
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const cards = document.querySelectorAll('.capability-card');
+      const emptyState = document.getElementById('empty-state');
+      const activeClassFor = {
+        all: 'active-all',
+        extraction: 'active-extraction',
+        coding: 'active-coding',
+        constraints: 'active-constraints',
+      };
+
+      function applyFilter(filter) {
+        let visibleCount = 0;
+        cards.forEach(function (card) {
+          const match = filter === 'all' || card.getAttribute('data-category') === filter;
+          card.classList.toggle('hidden', !match);
+          if (match) {
+            visibleCount++;
+            card.classList.remove('fade-in');
+            void card.offsetWidth; // restart animation
+            card.classList.add('fade-in');
+          }
+        });
+        emptyState.classList.toggle('hidden', visibleCount !== 0);
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+
+          buttons.forEach(function (b) {
+            b.classList.remove('active-all', 'active-extraction', 'active-coding', 'active-constraints');
+            b.classList.replace('text-zinc-300', 'text-zinc-400');
+          });
+          btn.classList.add(activeClassFor[filter]);
+          btn.classList.replace('text-zinc-400', 'text-zinc-300');
+
+          applyFilter(filter);
+        });
+      });
+
+      applyFilter('all');
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Environment variables — never commit these
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Database
+*.sqlite
+*.db
+
+# Invoice inbox and processed files
+data/inbox/
+ingestion/processed/
+ingestion/failed/
+
+# Python virtual environment
+.venv/
+
+# VS Code settings
+.vscode/
+
+# Docker
+*.log
+.claude/
+
+# Terraform — secrets and generated files
+terraform/terraform.tfvars
+terraform/*.pem
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup

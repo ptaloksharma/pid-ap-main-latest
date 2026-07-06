@@ -1,0 +1,57 @@
+# The manifest for the "invoice-service" service.
+# Read the full specification for the "Load Balanced Web Service" type at:
+#  https://aws.github.io/copilot-cli/docs/manifest/lb-web-service/
+
+# Your service name will be used in naming your resources like log groups, ECS services, etc.
+name: invoice-service
+type: Load Balanced Web Service
+
+# Distribute traffic to your service.
+http:
+  # Requests to this path will be forwarded to your service.
+  # To match all requests you can use the "/" path.
+  path: '/'
+  # You can specify a custom health check path. The default is "/".
+  # healthcheck: '/'
+
+# Configuration for your containers and service.
+image:
+  build:
+    dockerfile: Dockerfile
+    context: .
+  port: 8000
+
+cpu: 256       # Number of CPU units for the task.
+memory: 512    # Amount of memory in MiB used by the task.
+count: 1       # Number of tasks that should be running in your service.
+exec: true     # Enable running commands in your container.
+network:
+  connect: true # Enable Service Connect for intra-environment traffic between services.
+
+# storage:
+  # readonly_fs: true       # Limit to read-only access to mounted root filesystems.
+
+# Optional fields for more advanced use-cases.
+
+variables:
+  AWS_REGION: eu-central-1
+  AWS_S3_BUCKET: ap-studio-invoices
+  JWT_EXPIRE_HOURS: "24"
+  AZURE_ENABLED: "true"
+
+secrets:
+  DATABASE_URL:                    /ap-studio/DATABASE_URL
+  ANTHROPIC_API_KEY:               /ap-studio/ANTHROPIC_API_KEY
+  JWT_SECRET_KEY:                  /ap-studio/JWT_SECRET_KEY
+  AWS_SQS_QUEUE_URL:               /ap-studio/AWS_SQS_QUEUE_URL
+  APPROVAL_FROM_EMAIL:             /ap-studio/APPROVAL_FROM_EMAIL
+  APPROVAL_TO_EMAIL:               /ap-studio/APPROVAL_TO_EMAIL
+  AZURE_DOC_INTELLIGENCE_ENDPOINT: /ap-studio/AZURE_DOC_INTELLIGENCE_ENDPOINT
+  AZURE_DOC_INTELLIGENCE_KEY:      /ap-studio/AZURE_DOC_INTELLIGENCE_KEY
+
+# You can override any of the values defined above by environment.
+#environments:
+#  test:
+#    count: 2               # Number of tasks to run for the "test" environment.
+#    deployment:            # The deployment strategy for the "test" environment.
+#       rolling: 'recreate' # Stops existing tasks before new ones are started for faster deployments.

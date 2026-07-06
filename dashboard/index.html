@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>πd AP</title>
+<style>
+/* ── Reset + base ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13.5px; color: #1a202c; background: #f1f3f6; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: inherit; font-size: 13px; }
+input, select { font-family: inherit; font-size: 13px; }
+
+/* ── Layout ─────────────────────────────────────────────────────────── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+.hidden { display: none !important; }
+
+/* ── Sidebar ─────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 216px; min-width: 216px;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  display: flex; flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-brand {
+  padding: 18px 16px 14px;
+  font-size: 14px; font-weight: 700; letter-spacing: -0.3px;
+  color: #534ab7;
+  border-bottom: 1px solid #e2e8f0;
+}
+.sidebar-brand span { color: #94a3b8; font-weight: 400; }
+.sidebar nav { padding: 8px 0; flex: 1; }
+.nav-item {
+  display: block; padding: 8px 16px;
+  font-size: 13px; color: #4b5563;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover { background: #f5f3ff; color: #534ab7; border-left-color: #d4cfef; }
+.nav-item.active { background: #f0effe; color: #534ab7; border-left-color: #534ab7; font-weight: 600; }
+.sidebar-user {
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+}
+.sidebar-user-name { font-weight: 600; color: #1a202c; }
+.sidebar-user-role { color: #6b7280; text-transform: capitalize; margin-top: 2px; }
+.sidebar-logout {
+  margin-top: 6px; font-size: 12px; color: #9ca3af;
+  background: none; border: none; padding: 0; text-align: left;
+}
+.sidebar-logout:hover { color: #dc2626; }
+.portal-links {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.portal-links a { font-size: 11.5px; color: #6b7280; text-decoration: none; }
+.portal-links a:hover { color: #534ab7; text-decoration: underline; }
+
+/* ── Main content ────────────────────────────────────────────────────── */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.topbar h1 { font-size: 16px; font-weight: 700; color: #1a202c; }
+.topbar-actions { display: flex; gap: 8px; }
+.btn-outline {
+  padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+  border: 1px solid #d1d5db; border-radius: 5px;
+  background: #fff; color: #374151;
+}
+.btn-outline:hover { border-color: #9ca3af; background: #f9fafb; }
+
+/* ── KPI strip ───────────────────────────────────────────────────────── */
+.kpi-strip {
+  display: flex; gap: 12px; padding: 14px 24px;
+  background: #f1f3f6; border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.kpi-card {
+  flex: 1; background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 8px; padding: 14px 16px;
+}
+.kpi-count { font-size: 26px; font-weight: 700; color: #1a202c; line-height: 1; }
+.kpi-label { font-size: 11.5px; color: #6b7280; margin-top: 4px; }
+.kpi-sub   { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+
+/* ── Filter bar ──────────────────────────────────────────────────────── */
+.filter-bar {
+  display: flex; align-items: center; gap: 0;
+  padding: 0 24px;
+  background: #fff; border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.tab-group { display: flex; }
+.tab {
+  padding: 10px 14px; font-size: 12.5px; font-weight: 500;
+  color: #6b7280; border: none; background: none;
+  border-bottom: 2px solid transparent;
+}
+.tab:hover { color: #374151; }
+.tab.active { color: #534ab7; border-bottom-color: #534ab7; font-weight: 600; }
+.tab-count {
+  display: inline-block; margin-left: 5px;
+  font-size: 11px; font-weight: 600;
+  background: #f1f3f6; color: #6b7280;
+  padding: 1px 6px; border-radius: 9px;
+}
+.tab.active .tab-count { background: #ede9fe; color: #534ab7; }
+.tab-overdue.active .tab-count { background: #fee2e2; color: #991b1b; }
+.tab-overdue.active { color: #991b1b; border-bottom-color: #dc2626; }
+.filter-sep { width: 1px; background: #e2e8f0; height: 20px; margin: 0 12px; align-self: center; }
+.filter-selects { display: flex; gap: 8px; align-items: center; margin-left: auto; padding: 8px 0; flex-wrap: wrap; }
+.filter-select {
+  padding: 5px 10px; border: 1px solid #d1d5db; border-radius: 5px;
+  background: #fff; color: #374151; font-size: 12px;
+}
+.date-label { font-size: 11.5px; color: #6b7280; white-space: nowrap; }
+.date-input {
+  padding: 5px 8px; border: 1px solid #d1d5db; border-radius: 5px;
+  background: #fff; color: #374151; font-size: 12px; width: 120px;
+}
+.date-input:focus { outline: none; border-color: #534ab7; }
+
+/* Sort direction toggle */
+.sort-dir-btn {
+  padding: 5px 9px; border: 1px solid #d1d5db; border-radius: 5px;
+  background: #fff; color: #374151; font-size: 13px; line-height: 1;
+  flex-shrink: 0;
+}
+.sort-dir-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+
+/* ── Content pane (split) ────────────────────────────────────────────── */
+.content-pane { display: flex; flex: 1; overflow: hidden; }
+
+/* Invoice view wrapper */
+#invoice-view { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+/* ── Audit log view ──────────────────────────────────────────────────── */
+#audit-log-view {
+  flex: 1; overflow-y: auto;
+  padding: 20px 24px; background: #f1f3f6;
+}
+.audit-log-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.audit-log-table th {
+  text-align: left; padding: 8px 12px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0; background: #fafbfc;
+}
+.audit-log-table td {
+  padding: 9px 12px; border-bottom: 1px solid #f1f3f6; vertical-align: top;
+}
+.audit-log-table tbody tr:last-child td { border-bottom: none; }
+.audit-log-table td.al-time  { white-space: nowrap; color: #9ca3af; font-size: 11.5px; }
+.audit-log-table td.al-actor { color: #534ab7; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.audit-log-table td.al-action { font-size: 12px; color: #374151; white-space: nowrap; }
+.audit-log-table td.al-detail { font-size: 11.5px; color: #6b7280; max-width: 360px; }
+
+/* ── Invoice list pane ───────────────────────────────────────────────── */
+.invoice-list-pane {
+  width: 380px; min-width: 380px;
+  border-right: 1px solid #e2e8f0;
+  background: #fafbfc;
+  display: flex; flex-direction: column;
+}
+.search-wrap {
+  position: relative; padding: 8px 12px;
+  background: #fff; border-bottom: 1px solid #eef0f3;
+  flex-shrink: 0;
+}
+.search-input {
+  width: 100%; padding: 6px 30px 6px 10px;
+  border: 1px solid #d1d5db; border-radius: 5px;
+  font-size: 12.5px; background: #fafbfc; color: #1a202c;
+}
+.search-input:focus { outline: none; border-color: #534ab7; background: #fff; box-shadow: 0 0 0 2px rgba(83,74,183,0.1); }
+.search-clear {
+  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: #9ca3af; font-size: 17px;
+  line-height: 1; padding: 0 2px;
+}
+.search-clear:hover { color: #374151; }
+#invoice-list-scroll { flex: 1; overflow-y: auto; }
+.invoice-list-empty {
+  padding: 40px 20px; text-align: center;
+  color: #9ca3af; font-size: 13px;
+}
+.list-empty-state { padding: 40px 20px; text-align: center; }
+.list-empty-state p { font-size: 13px; color: #9ca3af; margin-bottom: 10px; }
+.list-empty-state a { color: #534ab7; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+
+.invoice-row {
+  padding: 12px 16px; border-bottom: 1px solid #eef0f3;
+  cursor: pointer; border-left: 3px solid transparent;
+  background: #fff;
+}
+.invoice-row:hover { background: #f9f9ff; border-left-color: #c4bef0; }
+.invoice-row.selected { background: #f0effe; border-left-color: #534ab7; }
+.invoice-row.row-overdue { border-left-color: #fca5a5; }
+.invoice-row.row-overdue:hover { border-left-color: #dc2626; }
+.inv-row-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.inv-number { font-weight: 600; font-size: 12.5px; color: #1a202c; }
+.inv-amount { font-weight: 600; font-size: 12.5px; color: #1a202c; }
+.inv-vendor { font-size: 12px; color: #6b7280; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inv-row-bottom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.inv-due  { font-size: 11px; color: #9ca3af; margin-left: auto; white-space: nowrap; }
+.overdue-pill {
+  display: inline-block; padding: 1px 6px; border-radius: 8px;
+  font-size: 10px; font-weight: 700;
+  background: #fee2e2; color: #991b1b; white-space: nowrap;
+}
+
+/* ── Badges and pills ────────────────────────────────────────────────── */
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 10px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap;
+}
+.badge-escalated { background: #fee2e2; color: #991b1b; }
+.badge-flagged   { background: #fef3c7; color: #92400e; }
+.badge-approved  { background: #dcfce7; color: #166534; }
+.badge-rejected  { background: #fce7f3; color: #9d174d; }
+.badge-pending, .badge-extracted, .badge-pending_approval { background: #ede9fe; color: #5b21b6; }
+.badge-query_raised { background: #e0f2fe; color: #075985; }
+.badge-default   { background: #f3f4f6; color: #6b7280; }
+
+.flag-pill {
+  display: inline-block; padding: 1px 6px; border-radius: 8px;
+  font-size: 10px; font-weight: 600;
+}
+.flag-DUPLICATE             { background: #fee2e2; color: #991b1b; }
+.flag-VENDOR_MISMATCH       { background: #fee2e2; color: #991b1b; }
+.flag-UNREGISTERED_VENDOR   { background: #fee2e2; color: #991b1b; }
+.flag-AMOUNT_MISMATCH       { background: #fef3c7; color: #92400e; }
+.flag-TAX_ERROR             { background: #fef3c7; color: #92400e; }
+.flag-PARTIAL_GOODS_RECEIPT { background: #fef3c7; color: #92400e; }
+.flag-NO_GOODS_RECEIPT      { background: #fef3c7; color: #92400e; }
+.flag-DATE_ERROR            { background: #fef3c7; color: #92400e; }
+.flag-CURRENCY_MISMATCH     { background: #fef3c7; color: #92400e; }
+.flag-NO_PO_FOUND           { background: #f3f4f6; color: #6b7280; }
+
+/* confidence score colouring */
+.conf-high   { color: #16a34a; font-weight: 600; }
+.conf-medium { color: #d97706; font-weight: 600; }
+.conf-low    { color: #dc2626; font-weight: 600; }
+
+/* ── Invoice detail pane ─────────────────────────────────────────────── */
+.invoice-detail-pane {
+  flex: 1; overflow-y: auto;
+  padding: 20px 24px;
+  background: #f1f3f6;
+}
+.detail-placeholder {
+  display: flex; align-items: center; justify-content: center;
+  height: 100%; color: #9ca3af; font-size: 14px;
+}
+.detail-loading { text-align: center; padding: 60px; color: #9ca3af; }
+
+/* ── Detail cards ────────────────────────────────────────────────────── */
+.card {
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 8px; padding: 18px 20px; margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.7px; color: #9ca3af; margin-bottom: 14px;
+}
+
+/* Header card */
+.header-card-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+.header-meta-left h2 { font-size: 17px; font-weight: 700; color: #1a202c; }
+.header-meta-left .po-ref { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.header-amount { text-align: right; }
+.header-amount .amount-val { font-size: 22px; font-weight: 700; color: #1a202c; }
+.header-amount .amount-curr { font-size: 13px; color: #6b7280; margin-left: 3px; }
+.header-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f3f6;
+}
+.header-field label { font-size: 10.5px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+.header-field span  { font-size: 13px; color: #1a202c; font-weight: 500; }
+.header-actions { display: flex; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f3f6; }
+.btn-approve { padding: 7px 16px; border: none; border-radius: 5px; background: #16a34a; color: #fff; font-weight: 600; font-size: 12.5px; }
+.btn-approve:hover { background: #15803d; }
+.btn-reject  { padding: 7px 16px; border: none; border-radius: 5px; background: #dc2626; color: #fff; font-weight: 600; font-size: 12.5px; }
+.btn-reject:hover { background: #b91c1c; }
+.btn-query   { padding: 7px 16px; border: 1px solid #d1d5db; border-radius: 5px; background: #fff; color: #374151; font-weight: 600; font-size: 12.5px; }
+.btn-query:hover { background: #f9fafb; border-color: #9ca3af; }
+
+/* Validation checks row */
+.checks-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.check-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 14px 16px;
+}
+.check-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.check-icon { font-size: 16px; }
+.check-label { font-size: 12px; font-weight: 600; color: #374151; }
+.check-result { font-size: 12px; color: #6b7280; }
+.check-pass { border-top: 3px solid #16a34a; }
+.check-fail { border-top: 3px solid #dc2626; }
+.check-warn { border-top: 3px solid #d97706; }
+.check-neutral { border-top: 3px solid #e2e8f0; }
+
+/* Risk panel */
+.risk-panel { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.traffic-light { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.tl-dot { width: 18px; height: 18px; border-radius: 50%; background: #e2e8f0; }
+.tl-dot.on-red    { background: #dc2626; box-shadow: 0 0 6px rgba(220,38,38,0.5); }
+.tl-dot.on-amber  { background: #d97706; box-shadow: 0 0 6px rgba(217,119,6,0.5); }
+.tl-dot.on-green  { background: #16a34a; box-shadow: 0 0 6px rgba(22,163,74,0.5); }
+.risk-score-section { flex: 1; min-width: 120px; }
+.risk-score-label { font-size: 11px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.score-bar-bg { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+.score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.score-bar-fill.score-high   { background: #16a34a; }
+.score-bar-fill.score-medium { background: #d97706; }
+.score-bar-fill.score-low    { background: #dc2626; }
+.score-val { font-size: 20px; font-weight: 700; }
+.risk-flags-section { flex: 2; min-width: 180px; }
+.risk-flag-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.risk-flag-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+.risk-flag-dot.sev-critical { background: #dc2626; }
+.risk-flag-dot.sev-warning  { background: #d97706; }
+.risk-flag-dot.sev-info     { background: #6b7280; }
+.risk-flag-text { font-size: 12.5px; color: #374151; }
+.no-flags { font-size: 12.5px; color: #16a34a; font-weight: 500; }
+
+/* AI rationale */
+.rationale-box {
+  border-left: 4px solid #534ab7;
+  padding: 14px 16px;
+  background: #f8f7ff;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px; color: #374151; line-height: 1.6;
+}
+.rationale-box.no-rationale { color: #9ca3af; font-style: italic; }
+
+/* 3-way match table */
+.match-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.match-table th {
+  text-align: left; padding: 8px 12px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0; background: #fafbfc;
+}
+.match-table td {
+  padding: 9px 12px; border-bottom: 1px solid #f1f3f6;
+  vertical-align: middle;
+}
+.match-table tbody tr:last-child td { border-bottom: none; }
+.match-table td:first-child { font-weight: 600; color: #374151; width: 100px; }
+.match-result-pass { color: #16a34a; font-size: 14px; }
+.match-result-fail { color: #dc2626; font-size: 14px; }
+.match-result-na   { color: #9ca3af; }
+.cell-fail { color: #dc2626; font-weight: 500; }
+
+/* Line items table */
+.line-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.line-table th {
+  text-align: left; padding: 8px 12px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0; background: #fafbfc;
+}
+.line-table td {
+  padding: 9px 12px; border-bottom: 1px solid #f1f3f6; vertical-align: middle;
+}
+.line-table tbody tr:last-child td { border-bottom: none; }
+.line-table td:nth-child(2),
+.line-table td:nth-child(3),
+.line-table td:nth-child(5) { text-align: right; }
+
+/* GL / CC / PC coding badges */
+.gl-badge {
+  display: inline-flex; flex-direction: column; align-items: center;
+  font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+  cursor: default; line-height: 1.3; white-space: nowrap;
+}
+.gl-badge .gl-tier { font-size: 9px; font-weight: 600; letter-spacing: 0.2px; opacity: 0.85; }
+.gl-auto    { background: #dcfce7; color: #166534; }
+.gl-confirm { background: #fef9c3; color: #854d0e; }
+.gl-low     { background: #fee2e2; color: #991b1b; }
+.gl-missing { background: #fee2e2; color: #991b1b; font-size: 10px; }
+
+/* Audit trail (per-invoice) */
+.audit-entry { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f1f3f6; }
+.audit-entry:last-child { border-bottom: none; }
+.audit-time  { font-size: 11px; color: #9ca3af; white-space: nowrap; min-width: 130px; }
+.audit-actor { font-size: 11.5px; color: #534ab7; font-weight: 600; min-width: 100px; }
+.audit-msg   { font-size: 12px; color: #374151; }
+
+/* ── Modal overlay ───────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal-box {
+  background: #fff; border-radius: 10px;
+  padding: 28px 30px; width: 420px; max-width: 90vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.modal-title { font-size: 16px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+.modal-sub   { font-size: 13px; color: #6b7280; margin-bottom: 18px; }
+.modal-label { font-size: 12px; font-weight: 600; color: #374151; display: block; margin-bottom: 5px; }
+.modal-input {
+  width: 100%; padding: 9px 12px; border: 1px solid #d1d5db;
+  border-radius: 6px; font-size: 13px; resize: vertical;
+}
+.modal-input:focus { outline: none; border-color: #534ab7; box-shadow: 0 0 0 2px rgba(83,74,183,0.15); }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.btn-primary { padding: 8px 18px; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; }
+
+/* ── Login screen ────────────────────────────────────────────────────── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; background: linear-gradient(135deg, #f0effe 0%, #f1f3f6 60%);
+}
+.login-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 40px 36px; width: 420px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+}
+.login-brand { font-size: 16px; font-weight: 700; color: #534ab7; margin-bottom: 6px; }
+.login-back { font-size: 12px; font-weight: 400; color: #9ca3af; cursor: pointer; margin-left: 10px; }
+.login-back:hover { color: #534ab7; }
+.login-card h2 { font-size: 20px; font-weight: 700; color: #1a202c; margin-bottom: 6px; }
+.login-tagline { font-size: 13px; color: #6b7280; margin-bottom: 24px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+.field input {
+  width: 100%; padding: 9px 12px; border: 1px solid #d1d5db;
+  border-radius: 6px; font-size: 13.5px;
+}
+.field input:focus { outline: none; border-color: #534ab7; box-shadow: 0 0 0 2px rgba(83,74,183,0.15); }
+.btn-login {
+  width: 100%; padding: 10px; border: none; border-radius: 6px;
+  background: #534ab7; color: #fff; font-weight: 700; font-size: 14px; margin-top: 4px; cursor: pointer;
+}
+.btn-login:hover { background: #4338ca; }
+.btn-login-vendor { background: #0ea5e9; }
+.btn-login-vendor:hover { background: #0284c7; }
+.login-error { color: #dc2626; font-size: 12.5px; margin-top: 12px; min-height: 18px; }
+
+/* Portal chooser */
+.portal-chooser-title { font-size: 20px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+.portal-chooser-sub { font-size: 13px; color: #6b7280; margin-bottom: 28px; }
+.portal-btns { display: flex; flex-direction: column; gap: 12px; }
+.portal-btn {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 20px; border: 2px solid #e2e8f0; border-radius: 10px;
+  background: #fff; cursor: pointer; text-align: left; text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.portal-btn:hover { border-color: #534ab7; box-shadow: 0 2px 12px rgba(83,74,183,0.12); }
+.portal-btn-vendor:hover { border-color: #0ea5e9; box-shadow: 0 2px 12px rgba(14,165,233,0.12); }
+.portal-btn-admin:hover { border-color: #6d28d9; box-shadow: 0 2px 12px rgba(109,40,217,0.12); }
+.portal-btn-icon { font-size: 28px; flex-shrink: 0; }
+.portal-btn-label { font-size: 15px; font-weight: 700; color: #1a202c; }
+.portal-btn-sub { font-size: 12.5px; color: #6b7280; margin-top: 2px; }
+
+/* ── Utility ─────────────────────────────────────────────────────────── */
+.text-muted { color: #9ca3af; }
+.mt-2 { margin-top: 8px; }
+
+/* ── Validation Rules view ───────────────────────────────────────────────── */
+#rules-view {
+  flex: 1; overflow-y: auto;
+  padding: 20px 24px; background: #f1f3f6;
+}
+.rules-section { margin-bottom: 28px; }
+.rules-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.7px; color: #9ca3af; margin-bottom: 12px;
+}
+.rules-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;
+}
+.rule-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 16px 18px; border-top-width: 3px;
+}
+.rule-card.rc-critical { border-top-color: #dc2626; }
+.rule-card.rc-medium   { border-top-color: #d97706; }
+.rule-card.rc-low      { border-top-color: #9ca3af; }
+.rule-card-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 8px; margin-bottom: 8px;
+}
+.rule-card-name { font-size: 13px; font-weight: 600; color: #1a202c; }
+.rule-badges { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; flex-shrink: 0; }
+.sev-badge {
+  display: inline-block; padding: 2px 7px; border-radius: 10px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap;
+}
+.sev-critical-badge { background: #fee2e2; color: #991b1b; }
+.sev-medium-badge   { background: #fef3c7; color: #92400e; }
+.sev-low-badge      { background: #f3f4f6; color: #6b7280; }
+.sev-active-badge   { background: #dcfce7; color: #166534; }
+.rule-weight { font-size: 11px; color: #9ca3af; margin-bottom: 6px; }
+.rule-desc   { font-size: 12px; color: #6b7280; line-height: 1.5; }
+.rule-flag-code {
+  display: inline-block; margin-top: 8px; margin-right: 4px; padding: 2px 7px;
+  border-radius: 8px; font-size: 10.5px; font-weight: 600;
+  background: #f3f4f6; color: #374151; font-family: 'Courier New', monospace;
+}
+
+.weights-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.weights-table th {
+  text-align: left; padding: 8px 12px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0; background: #fafbfc;
+}
+.weights-table td { padding: 9px 12px; border-bottom: 1px solid #f1f3f6; vertical-align: middle; }
+.weights-table tbody tr:last-child td { border-bottom: none; }
+.w-bar-bg { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; width: 140px; }
+.w-bar-fill { height: 100%; border-radius: 3px; background: #534ab7; }
+
+.threshold-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.threshold-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 18px 20px; border-top-width: 4px;
+}
+.tc-approved  { border-top-color: #16a34a; }
+.tc-flagged   { border-top-color: #d97706; }
+.tc-escalated { border-top-color: #dc2626; }
+.tc-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.7px; color: #9ca3af; margin-bottom: 6px;
+}
+.tc-title { font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+.tc-approved  .tc-title { color: #16a34a; }
+.tc-flagged   .tc-title { color: #d97706; }
+.tc-escalated .tc-title { color: #dc2626; }
+.tc-desc { font-size: 12px; color: #6b7280; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ── Login screen ──────────────────────────────────────────── -->
+<div id="login-screen">
+
+  <!-- Portal chooser (default view) -->
+  <div id="portal-chooser" class="login-card">
+    <div class="login-brand">πd AP</div>
+    <div class="portal-chooser-title">Welcome back</div>
+    <div class="portal-chooser-sub">Select your portal to sign in</div>
+    <div class="portal-btns">
+      <button class="portal-btn" id="btn-ap-portal" onclick="selectPortal('ap')">
+        <span class="portal-btn-icon">🏢</span>
+        <div>
+          <div class="portal-btn-label">Client Portal</div>
+          <div class="portal-btn-sub">Review, approve and manage your invoices</div>
+        </div>
+      </button>
+      <button class="portal-btn portal-btn-vendor" id="btn-vendor-portal" onclick="selectPortal('vendor')">
+        <span class="portal-btn-icon">📤</span>
+        <div>
+          <div class="portal-btn-label">Vendor Portal</div>
+          <div class="portal-btn-sub">Submit invoices and track payment status</div>
+        </div>
+      </button>
+      <a class="portal-btn portal-btn-admin" id="btn-admin-portal" href="/admin-portal">
+        <span class="portal-btn-icon">🛡️</span>
+        <div>
+          <div class="portal-btn-label">Admin Portal</div>
+          <div class="portal-btn-sub">Manage system tenants, configure clients, and view platform architecture</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Client Portal login form -->
+  <div id="ap-login-card" class="login-card hidden">
+    <div class="login-brand">πd AP <span class="login-back" onclick="showChooser()">← Back</span></div>
+    <h2>Client Portal Sign in</h2>
+    <p class="login-tagline">For AP clerks and managers</p>
+    <form id="login-form" autocomplete="off">
+      <div class="field">
+        <label for="login-email">Email address</label>
+        <input type="email" id="login-email" placeholder="manager@acmecorp.com" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-login" id="login-btn">Sign in</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+  </div>
+
+  <!-- Vendor login form -->
+  <div id="vendor-login-card" class="login-card hidden">
+    <div class="login-brand">πd AP <span class="login-back" onclick="showChooser()">← Back</span></div>
+    <h2>Vendor Portal Sign in</h2>
+    <p class="login-tagline">Submit invoices and track their status</p>
+    <form id="vendor-login-form" autocomplete="off">
+      <div class="field">
+        <label for="vendor-email">Email address</label>
+        <input type="email" id="vendor-email" placeholder="you@yourcompany.com" required />
+      </div>
+      <div class="field">
+        <label for="vendor-password">Password</label>
+        <input type="password" id="vendor-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn-login btn-login-vendor" id="vendor-login-btn">Sign in to Vendor Portal</button>
+      <div class="login-error" id="vendor-login-error"></div>
+    </form>
+  </div>
+
+</div>
+
+<!-- ── App ───────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">πd <span>AP</span></div>
+    <nav>
+      <a href="#" class="nav-item active" data-view="queue">Invoice Queue</a>
+      <a href="#" class="nav-item" data-view="approved">Approved</a>
+      <a href="#" class="nav-item" data-view="rejected">Rejected</a>
+      <a href="#" class="nav-item" data-view="audit">Audit Log</a>
+      <a href="#" class="nav-item" data-view="rules">Validation Rules</a>
+      <a href="#" class="nav-item" data-view="users">Users</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="user-display-name">—</div>
+      <div class="sidebar-user-role" id="user-display-role">—</div>
+      <div class="portal-links">
+        <a href="/vendor" target="_blank" rel="noopener">↗ Vendor Portal</a>
+        <a href="/admin-portal" target="_blank" rel="noopener">↗ Admin Portal</a>
+        <a href="/telemetry" target="_blank" rel="noopener">↗ Telemetry Monitor</a>
+      </div>
+      <button class="sidebar-logout" id="btn-logout">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <!-- Top bar -->
+    <header class="topbar">
+      <h1 id="page-title">Invoice Queue</h1>
+      <div class="topbar-actions">
+        <button class="btn-outline" id="btn-export">Export</button>
+        <button class="btn-outline" id="btn-refresh">&#x21BA; Refresh</button>
+        <button class="btn-primary" id="btn-upload-invoice" style="background:#0ea5e9;">+ Upload Invoice</button>
+      </div>
+    </header>
+
+    <!-- Invoice view (default) -->
+    <div id="invoice-view">
+      <!-- KPI strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-count" id="kpi-total">—</div>
+          <div class="kpi-label">Total invoices</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-count" id="kpi-pending">—</div>
+          <div class="kpi-label">Pending review</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-count" id="kpi-escalated">—</div>
+          <div class="kpi-label">Escalated</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-count" id="kpi-approved">—</div>
+          <div class="kpi-label">Auto-approved</div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="tab-group" id="tab-group">
+          <button class="tab active" data-status="">All <span class="tab-count" id="tc-all">—</span></button>
+          <button class="tab" data-status="extracted,pending_approval,flagged">Pending <span class="tab-count" id="tc-pending">—</span></button>
+          <button class="tab" data-status="flagged">Flagged <span class="tab-count" id="tc-flagged">—</span></button>
+          <button class="tab" data-status="escalated">Escalated <span class="tab-count" id="tc-escalated">—</span></button>
+          <button class="tab" data-status="approved">Approved <span class="tab-count" id="tc-approved">—</span></button>
+          <button class="tab tab-overdue" data-status="__overdue__">Overdue <span class="tab-count" id="tc-overdue">—</span></button>
+        </div>
+        <div class="filter-sep"></div>
+        <div class="filter-selects">
+          <select class="filter-select" id="filter-sort">
+            <option value="date_added" selected>Date added</option>
+            <option value="due_date">Due date</option>
+            <option value="amount">Amount (highest)</option>
+            <option value="confidence">Confidence (lowest)</option>
+          </select>
+          <button id="sort-dir-btn" class="sort-dir-btn" title="Toggle sort direction">&#x2193;</button>
+          <select class="filter-select" id="filter-vendor">
+            <option value="">All vendors</option>
+          </select>
+          <select class="filter-select" id="filter-confidence">
+            <option value="">Any confidence</option>
+            <option value="high">High (&gt;80%)</option>
+            <option value="medium">Medium (50–80%)</option>
+            <option value="low">Low (&lt;50%)</option>
+          </select>
+          <span class="date-label">From</span>
+          <input type="date" class="date-input" id="filter-date-from" />
+          <span class="date-label">To</span>
+          <input type="date" class="date-input" id="filter-date-to" />
+        </div>
+      </div>
+
+      <!-- Split pane -->
+      <div class="content-pane">
+        <div class="invoice-list-pane" id="invoice-list-pane">
+          <!-- Search bar -->
+          <div class="search-wrap">
+            <input type="text" id="invoice-search" class="search-input" placeholder="Search invoice #, vendor, PO ref…" />
+            <button id="search-clear" class="search-clear hidden">&#x2715;</button>
+          </div>
+          <!-- Scrollable list -->
+          <div id="invoice-list-scroll">
+            <div class="invoice-list-empty">Loading invoices…</div>
+          </div>
+        </div>
+        <div class="invoice-detail-pane" id="invoice-detail-pane">
+          <div class="detail-placeholder">Select an invoice to view details</div>
+        </div>
+      </div>
+    </div><!-- /#invoice-view -->
+
+    <!-- Audit log view -->
+    <div id="audit-log-view" class="hidden">
+      <button id="btn-back-to-invoices" class="btn-outline" style="margin-bottom:16px;">&larr; Back to invoices</button>
+      <div id="audit-log-content">
+        <div class="invoice-list-empty">Loading audit log…</div>
+      </div>
+    </div>
+
+    <!-- Validation Rules view -->
+    <div id="rules-view" class="hidden">
+
+      <!-- Section 1: Matching Rules -->
+      <div class="rules-section">
+        <div class="rules-section-title">Matching Rules</div>
+        <div class="rules-grid">
+
+          <div class="rule-card rc-critical">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Vendor Match</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-critical-badge">Critical</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 20 pts &nbsp;·&nbsp; Threshold: 90% similarity</div>
+            <div class="rule-desc">Invoice vendor name must match the PO vendor with at least 90% similarity. Uses sequence-ratio fuzzy matching.</div>
+            <span class="rule-flag-code">VENDOR_MISMATCH</span>
+          </div>
+
+          <div class="rule-card rc-medium">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Amount Match</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-medium-badge">Medium</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 15 pts &nbsp;·&nbsp; Tolerance: 2%</div>
+            <div class="rule-desc">Invoice total must match PO total within 2% tolerance. Variance beyond tolerance flags the invoice for manual review.</div>
+            <span class="rule-flag-code">AMOUNT_MISMATCH</span>
+          </div>
+
+          <div class="rule-card rc-medium">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Goods Receipt</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-medium-badge">Medium</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 10 pts</div>
+            <div class="rule-desc">A goods receipt must exist for the referenced PO. Partial receipts are flagged; missing receipts contribute to escalation if the score is low.</div>
+            <span class="rule-flag-code">NO_GOODS_RECEIPT</span>
+            <span class="rule-flag-code">PARTIAL_GOODS_RECEIPT</span>
+          </div>
+
+          <div class="rule-card rc-low">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Currency Check</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-low-badge">Low</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 5 pts</div>
+            <div class="rule-desc">Invoice currency must match the PO currency. Mixed-currency invoices are flagged and cannot be auto-approved.</div>
+            <span class="rule-flag-code">CURRENCY_MISMATCH</span>
+          </div>
+
+          <div class="rule-card rc-low">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Date Logic</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-low-badge">Low</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 3 pts</div>
+            <div class="rule-desc">Invoice date must not precede the PO issue date. Pre-dated invoices indicate a timing error or document forgery.</div>
+            <span class="rule-flag-code">DATE_ERROR</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section 2: Integrity Rules -->
+      <div class="rules-section">
+        <div class="rules-section-title">Integrity Rules</div>
+        <div class="rules-grid">
+
+          <div class="rule-card rc-critical">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Duplicate Detection</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-critical-badge">Critical</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 40 pts &nbsp;·&nbsp; Window: 7 days</div>
+            <div class="rule-desc">Checked against all invoices from the same vendor within a 7-day window for matching amounts. Always escalates — overrides score.</div>
+            <span class="rule-flag-code">DUPLICATE</span>
+          </div>
+
+          <div class="rule-card rc-critical">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Vendor Registration</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-critical-badge">Critical</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 25 pts</div>
+            <div class="rule-desc">Vendor must be registered in the system before any invoice can be processed. Invoices from unknown vendors always escalate — no exceptions.</div>
+            <span class="rule-flag-code">UNREGISTERED_VENDOR</span>
+          </div>
+
+          <div class="rule-card rc-medium">
+            <div class="rule-card-head">
+              <div class="rule-card-name">Tax Validation</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-medium-badge">Medium</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">Weight: 7 pts &nbsp;·&nbsp; Tolerance: 1%</div>
+            <div class="rule-desc">Stated tax amount is checked against computed tax (subtotal × rate) within 1% tolerance. Catches rounding errors and fraud signals.</div>
+            <span class="rule-flag-code">TAX_ERROR</span>
+          </div>
+
+          <div class="rule-card rc-low">
+            <div class="rule-card-head">
+              <div class="rule-card-name">PO Existence</div>
+              <div class="rule-badges">
+                <span class="sev-badge sev-low-badge">Informational</span>
+                <span class="sev-badge sev-active-badge">Active</span>
+              </div>
+            </div>
+            <div class="rule-weight">No score deduction</div>
+            <div class="rule-desc">Invoice must reference a valid purchase order. Missing PO is flagged for manual authorisation but does not auto-escalate on its own.</div>
+            <span class="rule-flag-code">NO_PO_FOUND</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Section 3: Scoring Weights -->
+      <div class="rules-section">
+        <div class="rules-section-title">Scoring Weights</div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">How the validation score is calculated</div>
+          <p style="font-size:12px;color:#6b7280;margin-bottom:16px;">Each invoice starts at 100. When a check fails its weight is deducted proportionally. The final 0–100 score reflects how many applicable check weights passed.</p>
+          <table class="weights-table">
+            <thead>
+              <tr><th>Check</th><th>Severity</th><th>Weight</th><th>Distribution</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Duplicate Detection</td>
+                <td><span class="sev-badge sev-critical-badge">Critical</span></td>
+                <td><strong>40</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:100%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Vendor Registration</td>
+                <td><span class="sev-badge sev-critical-badge">Critical</span></td>
+                <td><strong>25</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:62.5%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Vendor Match</td>
+                <td><span class="sev-badge sev-critical-badge">Critical</span></td>
+                <td><strong>20</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:50%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Amount Match</td>
+                <td><span class="sev-badge sev-medium-badge">Medium</span></td>
+                <td><strong>15</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:37.5%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Goods Receipt</td>
+                <td><span class="sev-badge sev-medium-badge">Medium</span></td>
+                <td><strong>10</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:25%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Tax Validation</td>
+                <td><span class="sev-badge sev-medium-badge">Medium</span></td>
+                <td><strong>7</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:17.5%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Currency Check</td>
+                <td><span class="sev-badge sev-low-badge">Low</span></td>
+                <td><strong>5</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:12.5%"></div></div></td>
+              </tr>
+              <tr>
+                <td>Date Logic</td>
+                <td><span class="sev-badge sev-low-badge">Low</span></td>
+                <td><strong>3</strong></td>
+                <td><div class="w-bar-bg"><div class="w-bar-fill" style="width:7.5%"></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Approval Thresholds -->
+      <div class="rules-section">
+        <div class="rules-section-title">Approval Thresholds</div>
+        <div class="threshold-grid">
+          <div class="threshold-card tc-approved">
+            <div class="tc-label">Outcome</div>
+            <div class="tc-title">Approved</div>
+            <div class="tc-desc">Score &ge; 85 <em>and</em> no critical flags. Invoice passes all key checks and is cleared for payment processing.</div>
+          </div>
+          <div class="threshold-card tc-flagged">
+            <div class="tc-label">Outcome</div>
+            <div class="tc-title">Flagged</div>
+            <div class="tc-desc">Score 50–84 <em>or</em> any non-critical flag raised. Invoice requires manual review by an AP manager before approval.</div>
+          </div>
+          <div class="threshold-card tc-escalated">
+            <div class="tc-label">Outcome</div>
+            <div class="tc-title">Escalated</div>
+            <div class="tc-desc">Score &lt; 50 <em>or</em> any critical flag (Duplicate, Vendor Mismatch, Unregistered Vendor). Escalated to senior review — cannot be auto-approved.</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#rules-view -->
+
+  </div><!-- /.main-content -->
+</div>
+
+<!-- ── Upload Invoice modal ───────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="upload-modal-overlay">
+  <div class="modal-box" style="width:440px; max-width:95vw;">
+    <div class="modal-title">Upload Invoice</div>
+    <div class="modal-sub">Upload a PDF received by email. It will be extracted and validated automatically.</div>
+    <form id="upload-invoice-form" style="margin-top:16px;">
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px;">Invoice file <span style="color:#dc2626;">*</span></label>
+        <input type="file" id="upload-file-input" accept=".pdf,.png,.jpg,.jpeg,.tiff,.tif" required
+          style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #d1d5db; border-radius:6px; background:#fff;" />
+        <div style="font-size:11px; color:#9ca3af; margin-top:4px;">Accepted: PDF, PNG, JPG, TIFF</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px;">Vendor name hint <span style="font-weight:400; color:#9ca3af;">(optional)</span></label>
+        <input type="text" id="upload-vendor-hint" placeholder="e.g. Rijnport Logistiek"
+          style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #d1d5db; border-radius:6px;" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px;">PO number hint <span style="font-weight:400; color:#9ca3af;">(optional)</span></label>
+        <input type="text" id="upload-po-hint" placeholder="e.g. PO-2026-0042"
+          style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #d1d5db; border-radius:6px;" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-size:12px; font-weight:600; color:#374151; margin-bottom:5px;">Notes <span style="font-weight:400; color:#9ca3af;">(optional)</span></label>
+        <textarea id="upload-notes" rows="2" placeholder="e.g. Received via email on 16 Jun"
+          style="width:100%; font-size:13px; padding:7px 10px; border:1px solid #d1d5db; border-radius:6px; resize:vertical;"></textarea>
+      </div>
+      <div id="upload-error" style="color:#dc2626; font-size:12px; margin-bottom:10px; display:none;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-outline" id="upload-cancel-btn">Cancel</button>
+        <button type="submit" class="btn-primary" id="upload-submit-btn" style="background:#0ea5e9;">Upload & Queue</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Action modal ───────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub"   id="modal-sub"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn-outline" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-confirm"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ───────────────────────────────────────────────────────────
+const API_BASE = window.location.origin;
+
+// ── State ────────────────────────────────────────────────────────────────
+let currentUser    = null;
+let currentFilter  = '';
+let currentSort    = 'date_added';
+let sortDir        = 'desc';
+let searchQuery    = '';
+let dateFrom       = '';
+let dateTo         = '';
+let selectedId     = null;
+let allInvoices    = [];
+let summary        = {};
+
+// ── Token helpers ────────────────────────────────────────────────────────
+const TOKEN_KEY = 'ap_studio_token';
+const VP_TOKEN_KEY = 'vp_token';
+
+function selectPortal(type) {
+  document.getElementById('portal-chooser').classList.add('hidden');
+  document.getElementById('ap-login-card').classList.toggle('hidden', type !== 'ap');
+  document.getElementById('vendor-login-card').classList.toggle('hidden', type !== 'vendor');
+}
+
+function showChooser() {
+  document.getElementById('portal-chooser').classList.remove('hidden');
+  document.getElementById('ap-login-card').classList.add('hidden');
+  document.getElementById('vendor-login-card').classList.add('hidden');
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('vendor-login-error').textContent = '';
+}
+
+async function handleVendorLogin(e) {
+  e.preventDefault();
+  const email    = document.getElementById('vendor-email').value.trim();
+  const password = document.getElementById('vendor-password').value;
+  const errEl    = document.getElementById('vendor-login-error');
+  const btn      = document.getElementById('vendor-login-btn');
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const resp = await fetch(API_BASE + '/vendor/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.detail || 'Invalid email or password');
+    }
+    const data = await resp.json();
+    localStorage.setItem(VP_TOKEN_KEY, data.access_token);
+    window.location.href = '/vendor';
+  } catch (err) {
+    errEl.textContent = err.message || 'Invalid email or password';
+    btn.disabled = false; btn.textContent = 'Sign in to Vendor Portal';
+  }
+}
+
+const getToken  = () => localStorage.getItem(TOKEN_KEY);
+const setToken  = t  => localStorage.setItem(TOKEN_KEY, t);
+const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+function parseJwt(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(atob(b64));
+  } catch { return {}; }
+}
+
+// ── API client ───────────────────────────────────────────────────────────
+async function api(path, options = {}) {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  try {
+    const resp = await fetch(API_BASE + path, { ...options, headers });
+    if (resp.status === 401) { handleLogout(); return null; }
+    return resp;
+  } catch (e) {
+    console.error('API error:', e);
+    return null;
+  }
+}
+
+async function apiJson(path, options = {}) {
+  const resp = await api(path, options);
+  if (!resp) return null;
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.detail || `HTTP ${resp.status}`);
+  }
+  return resp.json();
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────
+async function handleLogin(e) {
+  e.preventDefault();
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  const btn      = document.getElementById('login-btn');
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const data = await apiJson('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    if (!data) return;
+    if (data.user && data.user.role === 'admin') {
+      // Admin accounts authenticate fine against /auth/login (the backend
+      // doesn't gate by role at login time) but this page's own view is
+      // staff-only — hand the already-issued token to the Admin Portal's
+      // session storage keys and forward there instead of loading the
+      // invoice queue view for an admin user.
+      sessionStorage.setItem('ap_admin_token', data.access_token);
+      sessionStorage.setItem('ap_admin_user', JSON.stringify(data.user));
+      window.location.href = '/admin-portal';
+      return;
+    }
+    setToken(data.access_token);
+    currentUser = data.user;
+    await initApp();
+  } catch (err) {
+    errEl.textContent = err.message || 'Invalid email or password';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+}
+
+function handleLogout() {
+  clearToken();
+  localStorage.removeItem(VP_TOKEN_KEY);
+  currentUser = null;
+  selectedId  = null;
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-password').value = '';
+  document.getElementById('vendor-password').value = '';
+  showChooser();
+}
+
+// ── App init ─────────────────────────────────────────────────────────────
+async function init() {
+  const portalParam = new URLSearchParams(window.location.search).get('portal');
+  if (portalParam === 'vendor') { showLogin(); selectPortal('vendor'); return; }
+  const token = getToken();
+  if (!token) { showLogin(); return; }
+  const payload = parseJwt(token);
+  if (!payload.sub) { clearToken(); showLogin(); return; }
+  if (payload.role === 'admin') { clearToken(); showLogin(); return; }
+  currentUser = { email: payload.sub, role: payload.role, full_name: payload.full_name };
+  const resp = await api('/dashboard/summary');
+  if (!resp || resp.status === 401) { clearToken(); showLogin(); return; }
+  summary = await resp.json();
+  showApp();
+  renderKPIs();
+  await loadInvoices();
+}
+
+function showLogin() {
+  showChooser();
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+}
+
+async function initApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  showApp();
+  const [sum] = await Promise.all([
+    apiJson('/dashboard/summary'),
+    loadInvoices(),
+  ]);
+  summary = sum || {};
+  renderKPIs();
+}
+
+function showApp() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  const name = currentUser?.full_name || currentUser?.email || '—';
+  document.getElementById('user-display-name').textContent = name;
+  document.getElementById('user-display-role').textContent =
+    (currentUser?.role || '').replace('_', ' ');
+}
+
+// ── KPIs ─────────────────────────────────────────────────────────────────
+function renderKPIs() {
+  const s = summary;
+  document.getElementById('kpi-total').textContent     = s.total     ?? '—';
+  document.getElementById('kpi-pending').textContent   = s.pending   ?? '—';
+  document.getElementById('kpi-escalated').textContent = s.escalated ?? '—';
+  document.getElementById('kpi-approved').textContent  = s.approved  ?? '—';
+}
+
+function updateTabCounts() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const PENDING_STATUSES = ['extracted', 'pending_approval', 'flagged'];
+  const counts = {
+    all:       allInvoices.length,
+    pending:   allInvoices.filter(i => PENDING_STATUSES.includes(i.status)).length,
+    flagged:   allInvoices.filter(i => i.status === 'flagged').length,
+    escalated: allInvoices.filter(i => i.status === 'escalated').length,
+    approved:  allInvoices.filter(i => i.status === 'approved').length,
+    overdue:   allInvoices.filter(i => isOverdue(i)).length,
+  };
+  document.getElementById('tc-all').textContent       = counts.all;
+  document.getElementById('tc-pending').textContent   = counts.pending;
+  document.getElementById('tc-flagged').textContent   = counts.flagged;
+  document.getElementById('tc-escalated').textContent = counts.escalated;
+  document.getElementById('tc-approved').textContent  = counts.approved;
+  document.getElementById('tc-overdue').textContent   = counts.overdue;
+}
+
+// ── Overdue helper ────────────────────────────────────────────────────────
+function isOverdue(inv) {
+  if (!inv.due_date) return false;
+  if (['approved', 'rejected'].includes(inv.status)) return false;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return new Date(inv.due_date + (inv.due_date.includes('T') ? '' : 'T00:00:00')) < today;
+}
+
+// ── Invoice list ──────────────────────────────────────────────────────────
+async function loadInvoices() {
+  const scroll = document.getElementById('invoice-list-scroll');
+  scroll.innerHTML = '<div class="invoice-list-empty">Loading…</div>';
+
+  const data = await apiJson('/invoices?page_size=500');
+  if (!data) return;
+  allInvoices = data.items || [];
+
+  populateVendorFilter();
+  updateTabCounts();
+  applyFiltersAndSort();
+}
+
+function populateVendorFilter() {
+  const sel = document.getElementById('filter-vendor');
+  const current = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  const names = [...new Set(allInvoices.map(i => i.vendor_name).filter(Boolean))].sort();
+  names.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  sel.value = current;
+}
+
+// ── Filter + sort pipeline (all client-side) ──────────────────────────────
+function applyFiltersAndSort() {
+  let list = [...allInvoices];
+
+  // Status tab
+  if (currentFilter === '__overdue__') {
+    list = list.filter(inv => isOverdue(inv));
+  } else if (currentFilter) {
+    const statuses = currentFilter.split(',');
+    list = list.filter(inv => statuses.includes(inv.status));
+  }
+
+  // Vendor
+  const vf = document.getElementById('filter-vendor').value;
+  if (vf) list = list.filter(inv => inv.vendor_name === vf);
+
+  // Confidence
+  const cf = document.getElementById('filter-confidence').value;
+  if (cf === 'high')   list = list.filter(inv => (inv.confidence_score ?? 0) >= 80);
+  if (cf === 'medium') list = list.filter(inv => (inv.confidence_score ?? 0) >= 50 && (inv.confidence_score ?? 0) < 80);
+  if (cf === 'low')    list = list.filter(inv => (inv.confidence_score ?? 0) < 50);
+
+  // Search
+  const q = searchQuery.trim().toLowerCase();
+  if (q) {
+    list = list.filter(inv =>
+      (inv.invoice_number || '').toLowerCase().includes(q) ||
+      (inv.vendor_name    || '').toLowerCase().includes(q) ||
+      (inv.po_number      || '').toLowerCase().includes(q)
+    );
+  }
+
+  // Date range (by invoice_date)
+  if (dateFrom) list = list.filter(inv => inv.invoice_date && inv.invoice_date >= dateFrom);
+  if (dateTo)   list = list.filter(inv => inv.invoice_date && inv.invoice_date <= dateTo);
+
+  // Sort
+  list = sortInvoices(list);
+
+  renderInvoiceList(list);
+}
+
+function sortInvoices(list) {
+  const sorted = [...list];
+  const dir = sortDir === 'asc' ? 1 : -1;
+
+  switch (currentSort) {
+    case 'date_added':
+      sorted.sort((a, b) => {
+        if (!a.created_at && !b.created_at) return 0;
+        if (!a.created_at) return 1;
+        if (!b.created_at) return -1;
+        return dir * (new Date(a.created_at) - new Date(b.created_at));
+      });
+      break;
+    case 'due_date':
+      sorted.sort((a, b) => {
+        if (!a.due_date && !b.due_date) return 0;
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        return dir * (new Date(a.due_date) - new Date(b.due_date));
+      });
+      break;
+    case 'amount':
+      sorted.sort((a, b) => dir * ((b.total_amount || 0) - (a.total_amount || 0)));
+      break;
+    case 'confidence':
+      sorted.sort((a, b) => {
+        const ca = a.confidence_score ?? 101;
+        const cb = b.confidence_score ?? 101;
+        return dir * (ca - cb);
+      });
+      break;
+  }
+  return sorted;
+}
+
+function clearAllFilters() {
+  currentFilter  = '';
+  searchQuery    = '';
+  dateFrom       = '';
+  dateTo         = '';
+  sortDir        = 'desc';
+  document.getElementById('invoice-search').value    = '';
+  document.getElementById('search-clear').classList.add('hidden');
+  document.getElementById('filter-vendor').value     = '';
+  document.getElementById('filter-confidence').value = '';
+  document.getElementById('filter-date-from').value  = '';
+  document.getElementById('filter-date-to').value    = '';
+  document.getElementById('sort-dir-btn').textContent = '↓';
+  document.querySelectorAll('#tab-group .tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('#tab-group .tab[data-status=""]').classList.add('active');
+  applyFiltersAndSort();
+}
+
+function renderInvoiceList(invoices) {
+  const scroll = document.getElementById('invoice-list-scroll');
+  if (!invoices.length) {
+    const hasFilters = currentFilter || searchQuery || dateFrom || dateTo ||
+      document.getElementById('filter-vendor').value ||
+      document.getElementById('filter-confidence').value;
+    if (hasFilters) {
+      scroll.innerHTML = `<div class="list-empty-state">
+        <p>No invoices match your current filters.</p>
+        <a id="clear-filters-link">Clear filters</a>
+      </div>`;
+      document.getElementById('clear-filters-link').addEventListener('click', clearAllFilters);
+    } else {
+      scroll.innerHTML = '<div class="invoice-list-empty">No invoices found</div>';
+    }
+    return;
+  }
+  scroll.innerHTML = invoices.map(inv => renderInvoiceRow(inv)).join('');
+  scroll.querySelectorAll('.invoice-row').forEach(el => {
+    el.addEventListener('click', () => selectInvoice(parseInt(el.dataset.id)));
+  });
+  if (selectedId) highlightRow(selectedId);
+}
+
+function renderInvoiceRow(inv) {
+  const flags    = Array.isArray(inv.flags) ? inv.flags : [];
+  const pillsHtml = flags.map(f =>
+    `<span class="flag-pill flag-${f}">${f.replace(/_/g,' ')}</span>`
+  ).join('');
+
+  const statusBadge = renderBadge(inv.status);
+  const conf = inv.confidence_score != null ? inv.confidence_score : null;
+  const confHtml = conf != null
+    ? `<span class="${confClass(conf)}">${Math.round(conf)}%</span>`
+    : '';
+
+  const overdue = isOverdue(inv);
+  const overduePill = overdue ? `<span class="overdue-pill">Overdue</span>` : '';
+  const due = inv.due_date ? fmtDate(inv.due_date) : '—';
+  const amt = inv.total_amount != null ? fmtCurrency(inv.total_amount, inv.currency) : '—';
+  const rowClass = overdue ? 'invoice-row row-overdue' : 'invoice-row';
+
+  return `<div class="${rowClass}" data-id="${inv.invoice_id}" id="row-${inv.invoice_id}">
+    <div class="inv-row-top">
+      <span class="inv-number">${esc(inv.invoice_number)}</span>
+      <span class="inv-amount">${amt}</span>
+    </div>
+    <div class="inv-vendor">${esc(inv.vendor_name || '—')}</div>
+    <div class="inv-row-bottom">
+      ${statusBadge}
+      ${pillsHtml}
+      ${confHtml}
+      ${overduePill}
+      <span class="inv-due">${due}</span>
+    </div>
+  </div>`;
+}
+
+function highlightRow(id) {
+  document.querySelectorAll('.invoice-row').forEach(el => {
+    el.classList.toggle('selected', parseInt(el.dataset.id) === id);
+  });
+}
+
+// ── Invoice detail ────────────────────────────────────────────────────────
+async function selectInvoice(id) {
+  selectedId = id;
+  highlightRow(id);
+  const pane = document.getElementById('invoice-detail-pane');
+  pane.innerHTML = '<div class="detail-loading">Loading…</div>';
+
+  const inv = await apiJson(`/invoices/${id}`);
+  if (!inv) return;
+  pane.innerHTML = renderDetail(inv);
+
+  const approveBtn = document.getElementById('detail-btn-approve');
+  const rejectBtn  = document.getElementById('detail-btn-reject');
+  const queryBtn   = document.getElementById('detail-btn-query');
+  if (approveBtn) approveBtn.addEventListener('click', () => showApproveModal(id, inv.invoice_number));
+  if (rejectBtn)  rejectBtn.addEventListener('click',  () => showRejectModal(id, inv.invoice_number));
+  if (queryBtn)   queryBtn.addEventListener('click',   () => showQueryModal(id, inv.invoice_number));
+}
+
+function renderDetail(inv) {
+  const ls  = inv.latest_status || {};
+  const vr  = ls.validation_result || {};
+  const checks = vr.checks || {};
+  const flags  = vr.flags  || [];
+  const score  = vr.score  ?? ls.confidence_score ?? null;
+  const status = ls.status || inv.status || '—';
+
+  return `
+    ${renderHeaderCard(inv, ls, status, score)}
+    ${renderChecksRow(checks, inv)}
+    ${renderRiskPanel(score, flags)}
+    ${renderRationale(ls.rationale)}
+    ${renderMatchTable(checks, inv)}
+    ${renderLineItems(inv.line_items || [])}
+    ${renderAuditTrail(inv.audit_log || [])}
+  `;
+}
+
+// 1. Header card
+function renderHeaderCard(inv, ls, status, score) {
+  const conf = score != null ? Math.round(score) : null;
+  const confBadge = conf != null
+    ? `<span class="${confClass(conf)}">${conf}%</span>`
+    : '<span class="text-muted">—</span>';
+
+  return `<div class="card">
+    <div class="header-card-top">
+      <div class="header-meta-left">
+        <h2>${esc(inv.invoice_number)}</h2>
+        <div class="po-ref">${inv.po_number ? 'PO: ' + esc(inv.po_number) : 'No PO reference'}</div>
+      </div>
+      <div class="header-amount">
+        <span class="amount-val">${fmtCurrency(inv.total_amount, inv.currency)}</span>
+        <br/>${renderBadge(status)}
+      </div>
+    </div>
+    <div class="header-grid">
+      <div class="header-field"><label>Vendor</label><span>${esc(inv.vendor_name || '—')}</span></div>
+      <div class="header-field"><label>Trust</label><span>${inv.vendor_trust === 'active' ? '&#x2713; Active' : '&#x26A0; Inactive'}</span></div>
+      <div class="header-field"><label>Invoice date</label><span>${fmtDate(inv.invoice_date) || '—'}</span></div>
+      <div class="header-field"><label>Due date</label><span>${fmtDate(inv.due_date) || '—'}</span></div>
+      <div class="header-field"><label>Currency</label><span>${esc(inv.currency || '—')}</span></div>
+      <div class="header-field"><label>Terms</label><span>${inv.vendor_payment_terms != null ? inv.vendor_payment_terms + ' days' : '—'}</span></div>
+      <div class="header-field"><label>Confidence</label><span>${confBadge}</span></div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-approve" id="detail-btn-approve">Approve</button>
+      <button class="btn-reject"  id="detail-btn-reject">Reject</button>
+      <button class="btn-query"   id="detail-btn-query">Raise Query</button>
+    </div>
+  </div>`;
+}
+
+// 2. Validation checks row
+function renderChecksRow(checks, inv) {
+  const vc = checks.vendor_match || {};
+  const dc = checks.duplicate    || {};
+  const pc = checks.amount_match || checks.tax || {};
+
+  const vendorPass = vc.skipped ? null : vc.passed;
+  const dupPass    = dc.duplicate_found === false ? true : (!dc.passed ? false : null);
+  const policyPass = pc.skipped ? null : pc.passed;
+
+  return `<div class="checks-row">
+    ${mkCheckCard('Vendor Trust',
+      vendorPass === null ? 'check-neutral' : vendorPass ? 'check-pass' : 'check-fail',
+      vendorPass === null ? '—' : vendorPass ? '✓' : '✗',
+      vendorPass === null ? 'No PO to match'
+        : vendorPass ? `Match ${Math.round((vc.similarity||0)*100)}%`
+        : `Mismatch — got ${esc(vc.invoice_value||'')}`,
+    )}
+    ${mkCheckCard('Policy Check',
+      policyPass === null ? 'check-neutral' : policyPass ? 'check-pass' : 'check-fail',
+      policyPass === null ? '—' : policyPass ? '✓' : '✗',
+      policyPass === null ? 'No PO reference'
+        : policyPass ? 'Within tolerance'
+        : `Amount delta ${fmtCurrency(pc.delta, inv.currency)}`,
+    )}
+    ${mkCheckCard('Duplicate Safety',
+      dupPass === null ? 'check-neutral' : dupPass ? 'check-pass' : 'check-fail',
+      dupPass === null ? '—' : dupPass ? '✓' : '✗',
+      dupPass === null ? 'Not yet checked'
+        : dupPass ? 'No duplicate found'
+        : `Possible duplicate (${esc(dc.type||'')})`,
+    )}
+  </div>`;
+}
+
+function mkCheckCard(label, cls, icon, result) {
+  return `<div class="check-card ${cls}">
+    <div class="check-card-head">
+      <span class="check-icon">${icon}</span>
+      <span class="check-label">${label}</span>
+    </div>
+    <div class="check-result">${result}</div>
+  </div>`;
+}
+
+// 3. Risk panel
+function renderRiskPanel(score, flags) {
+  const s    = score != null ? Math.round(score) : null;
+  const pct  = s != null ? Math.min(s, 100) : 0;
+  const cls  = s == null ? '' : s >= 80 ? 'score-high' : s >= 50 ? 'score-medium' : 'score-low';
+  const col  = s == null ? '#9ca3af' : s >= 80 ? '#16a34a' : s >= 50 ? '#d97706' : '#dc2626';
+
+  const tlRed   = s != null && s < 50  ? 'on-red'   : '';
+  const tlAmber = s != null && s >= 50 && s < 80 ? 'on-amber' : '';
+  const tlGreen = s != null && s >= 80  ? 'on-green' : '';
+
+  const CRITICAL = ['DUPLICATE', 'VENDOR_MISMATCH', 'UNREGISTERED_VENDOR'];
+  const flagsHtml = flags.length === 0
+    ? '<span class="no-flags">&#x2713; No flags raised</span>'
+    : flags.map(f => {
+        const sev = CRITICAL.includes(f) ? 'critical' : 'warning';
+        return `<div class="risk-flag-item">
+          <div class="risk-flag-dot sev-${sev}"></div>
+          <span class="risk-flag-text">${f.replace(/_/g,' ')}</span>
+        </div>`;
+      }).join('');
+
+  return `<div class="card">
+    <div class="card-title">Risk Assessment</div>
+    <div class="risk-panel">
+      <div class="traffic-light">
+        <div class="tl-dot ${tlGreen}"></div>
+        <div class="tl-dot ${tlAmber}"></div>
+        <div class="tl-dot ${tlRed}"></div>
+      </div>
+      <div class="risk-score-section">
+        <div class="risk-score-label">Validation score</div>
+        <div class="score-bar-bg"><div class="score-bar-fill ${cls}" style="width:${pct}%"></div></div>
+        <span class="score-val ${cls}" style="color:${col}">${s != null ? s : '—'}</span>
+        <span class="text-muted"> / 100</span>
+      </div>
+      <div class="risk-flags-section">
+        <div class="risk-score-label">Flags</div>
+        ${flagsHtml}
+      </div>
+    </div>
+  </div>`;
+}
+
+// 4. AI rationale
+function renderRationale(rationale) {
+  const raw  = rationale && rationale.trim() ? reformatNumbers(rationale) : null;
+  const text = raw ? esc(raw) : null;
+  return `<div class="card">
+    <div class="card-title">AI Rationale</div>
+    <div class="rationale-box${text ? '' : ' no-rationale'}">
+      ${text || 'Rationale not available for this invoice.'}
+    </div>
+  </div>`;
+}
+
+// 5. 3-way match table
+function renderMatchTable(checks, inv) {
+  const vc = checks.vendor_match  || {};
+  const ac = checks.amount_match  || {};
+  const gc = checks.goods_receipt || {};
+  const cc = checks.currency      || {};
+  const dc = checks.date_logic    || {};
+  const tx = checks.tax           || {};
+
+  const rows = [
+    { field: 'Supplier',
+      po:      inv.po_vendor_name || (inv.po_number ? '(see PO)' : '—'),
+      gr:      '—',
+      invoice: inv.vendor_name || '—',
+      pass:    vc.skipped ? null : vc.passed,
+    },
+    { field: 'Amount',
+      po:      ac.po_amount != null ? fmtCurrency(ac.po_amount, inv.currency) : '—',
+      gr:      '—',
+      invoice: ac.invoice_amount != null ? fmtCurrency(ac.invoice_amount, inv.currency) : '—',
+      pass:    ac.skipped ? null : ac.passed,
+    },
+    { field: 'Quantity',
+      po:      gc.invoiced_qty != null ? gc.invoiced_qty : '—',
+      gr:      gc.received_qty != null ? gc.received_qty : '—',
+      invoice: gc.invoiced_qty != null ? gc.invoiced_qty : '—',
+      pass:    gc.skipped ? null : gc.passed,
+    },
+    { field: 'Currency',
+      po:      cc.po_currency      || (inv.po_currency  || '—'),
+      gr:      '—',
+      invoice: cc.invoice_currency || (inv.currency     || '—'),
+      pass:    cc.skipped ? null : cc.passed,
+    },
+    { field: 'Date logic',
+      po:      dc.po_date      || '—',
+      gr:      '—',
+      invoice: dc.invoice_date || '—',
+      pass:    dc.skipped ? null : dc.passed,
+    },
+    { field: 'Tax',
+      po:      '—',
+      gr:      '—',
+      invoice: tx.stated_tax != null ? fmtCurrency(tx.stated_tax, inv.currency) : '—',
+      pass:    tx.passed,
+    },
+  ];
+
+  const rowsHtml = rows.map(r => {
+    const icon = r.pass === true  ? '<span class="match-result-pass">&#x2713;</span>'
+               : r.pass === false ? '<span class="match-result-fail">&#x2717;</span>'
+               : '<span class="match-result-na">—</span>';
+    const invClass = r.pass === false ? ' class="cell-fail"' : '';
+    return `<tr>
+      <td>${r.field}</td>
+      <td>${r.po}</td>
+      <td>${r.gr}</td>
+      <td${invClass}>${r.invoice}</td>
+      <td>${icon}</td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="card">
+    <div class="card-title">3-Way Match</div>
+    <table class="match-table">
+      <thead><tr>
+        <th>Field</th><th>Purchase Order</th><th>Goods Receipt</th><th>Invoice</th><th>Result</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>`;
+}
+
+// 6. Line items — GL / CC / PC as separate columns with confidence badges
+function codeBadge(code, confidence, reasoning) {
+  if (!code) {
+    return `<span class="gl-badge gl-missing" title="GL code could not be predicted — assign manually">Missing</span>`;
+  }
+  const conf = confidence != null ? confidence : 0;
+  const safeReason = reasoning ? esc(reasoning) : '';
+  if (conf >= 85) {
+    return `<span class="gl-badge gl-auto" title="GL code automatically assigned with high confidence${safeReason ? ': ' + safeReason : ''}">${esc(code)}<span class="gl-tier">Applied</span></span>`;
+  }
+  if (conf >= 60) {
+    return `<span class="gl-badge gl-confirm" title="GL code needs confirmation before approval${safeReason ? ': ' + safeReason : ''}">${esc(code)}<span class="gl-tier">Review</span></span>`;
+  }
+  return `<span class="gl-badge gl-low" title="${safeReason || 'Low confidence — verify before approving'}">${esc(code)}<span class="gl-tier">LOW</span></span>`;
+}
+
+function renderLineItems(lines) {
+  if (!lines.length) {
+    return `<div class="card">
+      <div class="card-title">Line Items</div>
+      <p class="text-muted">No line items recorded.</p>
+    </div>`;
+  }
+  const rows = lines.map(l => {
+    const conf      = l.gl_cc_confidence;
+    const reasoning = l.gl_cc_reasoning || '';
+    return `<tr>
+      <td>${esc(l.description || '—')}</td>
+      <td>${l.quantity ?? '—'}</td>
+      <td>${l.unit_price  != null ? fmtCurrency(l.unit_price,  '') : '—'}</td>
+      <td>—</td>
+      <td>${l.total_price != null ? fmtCurrency(l.total_price, '') : '—'}</td>
+      <td>${codeBadge(l.gl_code, conf, reasoning)}</td>
+      <td>${codeBadge(l.cc_code, conf, '')}</td>
+      <td>${codeBadge(l.pc_code, conf, '')}</td>
+    </tr>`;
+  }).join('');
+
+  return `<div class="card">
+    <div class="card-title">Line Items</div>
+    <table class="line-table">
+      <thead><tr>
+        <th>Description</th><th>Qty</th><th>Unit Price</th><th>Tax</th><th>Total</th>
+        <th>GL</th><th>CC</th><th>PC</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+// 7. Audit trail (per-invoice)
+function renderAuditTrail(entries) {
+  if (!entries.length) {
+    return `<div class="card">
+      <div class="card-title">Audit Trail</div>
+      <p class="text-muted">No audit entries for this invoice.</p>
+    </div>`;
+  }
+  const rows = entries.map(e => {
+    const actor  = e.payload?.actor || e.agent || '—';
+    const detail = fmtAction(e.action, e.payload);
+    return `<div class="audit-entry">
+      <span class="audit-time">${fmtDateTime(e.event_time)}</span>
+      <span class="audit-actor">${esc(actor)}</span>
+      <span class="audit-msg">${esc(detail)}</span>
+    </div>`;
+  }).join('');
+
+  return `<div class="card">
+    <div class="card-title">Audit Trail</div>
+    ${rows}
+  </div>`;
+}
+
+// ── Audit log view (system-wide) ──────────────────────────────────────────
+function showInvoiceView() {
+  document.getElementById('invoice-view').classList.remove('hidden');
+  document.getElementById('audit-log-view').classList.add('hidden');
+  document.getElementById('rules-view').classList.add('hidden');
+  document.querySelector('.topbar-actions').classList.remove('hidden');
+}
+
+function showAuditLogView() {
+  document.getElementById('invoice-view').classList.add('hidden');
+  document.getElementById('audit-log-view').classList.remove('hidden');
+  document.getElementById('rules-view').classList.add('hidden');
+  document.querySelector('.topbar-actions').classList.remove('hidden');
+  loadSystemAuditLog();
+}
+
+function showRulesView() {
+  document.getElementById('invoice-view').classList.add('hidden');
+  document.getElementById('audit-log-view').classList.add('hidden');
+  document.getElementById('rules-view').classList.remove('hidden');
+  document.querySelector('.topbar-actions').classList.add('hidden');
+}
+
+async function loadSystemAuditLog() {
+  const content = document.getElementById('audit-log-content');
+  content.innerHTML = '<div class="invoice-list-empty">Loading…</div>';
+  let data;
+  try {
+    data = await apiJson('/audit-log?limit=50');
+  } catch (e) {
+    content.innerHTML = `<div class="card"><p class="text-muted">Failed to load audit log: ${esc(e.message)}</p></div>`;
+    return;
+  }
+  if (!data) return;
+  const entries = data.items || (Array.isArray(data) ? data : []);
+  if (!entries.length) {
+    content.innerHTML = '<div class="card"><p class="text-muted">No audit log entries found.</p></div>';
+    return;
+  }
+  const rowsHtml = entries.map(e => {
+    const detail = e.payload ? JSON.stringify(e.payload) : (e.error_message || '');
+    const truncated = detail.length > 80 ? detail.slice(0, 80) + '…' : detail;
+    return `<tr>
+      <td class="al-time">${fmtDateTime(e.event_time)}</td>
+      <td class="al-actor">${esc(e.agent || '—')}</td>
+      <td class="al-action">${esc((e.action || '').replace(/_/g,' '))}</td>
+      <td class="al-detail" title="${esc(detail)}">${esc(truncated)}</td>
+    </tr>`;
+  }).join('');
+  content.innerHTML = `<div class="card">
+    <div class="card-title">Audit Log — Last 50 entries</div>
+    <table class="audit-log-table">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </div>`;
+}
+
+// ── Modals ────────────────────────────────────────────────────────────────
+function showModal(title, sub, bodyHtml, confirmLabel, confirmCls, onConfirm) {
+  document.getElementById('modal-title').textContent   = title;
+  document.getElementById('modal-sub').textContent     = sub;
+  document.getElementById('modal-body').innerHTML      = bodyHtml;
+  const confirmBtn = document.getElementById('modal-confirm');
+  confirmBtn.textContent = confirmLabel;
+  confirmBtn.className   = `btn-primary ${confirmCls}`;
+  confirmBtn.style.background = '';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+
+  const cleanup = () => {
+    document.getElementById('modal-overlay').classList.add('hidden');
+    confirmBtn.onclick = null;
+    document.getElementById('modal-cancel').onclick = null;
+  };
+  document.getElementById('modal-cancel').onclick = cleanup;
+  confirmBtn.onclick = () => { cleanup(); onConfirm(); };
+}
+
+function showApproveModal(id, invNum) {
+  showModal(
+    'Approve Invoice',
+    `Confirm approval of ${invNum}. This action will be logged.`,
+    '', 'Approve', 'btn-approve',
+    () => doAction('approve', id),
+  );
+  document.getElementById('modal-confirm').style.background = '#16a34a';
+}
+
+function showRejectModal(id, invNum) {
+  showModal(
+    'Reject Invoice',
+    `Reject ${invNum}. Please provide a reason.`,
+    `<label class="modal-label">Reason *</label>
+     <textarea class="modal-input" id="reject-reason" rows="3" placeholder="e.g. Amount does not match PO…"></textarea>`,
+    'Reject', 'btn-reject',
+    () => {
+      const reason = document.getElementById('reject-reason').value.trim();
+      if (!reason) { alert('Please enter a reason'); return; }
+      doAction('reject', id, { reason });
+    },
+  );
+  document.getElementById('modal-confirm').style.background = '#dc2626';
+}
+
+function showQueryModal(id, invNum) {
+  showModal(
+    'Raise Query',
+    `Raise a query on ${invNum}.`,
+    `<label class="modal-label">Message *</label>
+     <textarea class="modal-input" id="query-message" rows="3" placeholder="e.g. Please confirm the PO number…"></textarea>`,
+    'Raise Query', 'btn-query',
+    () => {
+      const message = document.getElementById('query-message').value.trim();
+      if (!message) { alert('Please enter a message'); return; }
+      doAction('query', id, { message });
+    },
+  );
+  document.getElementById('modal-confirm').style.background = '#374151';
+}
+
+async function doAction(action, id, body = {}) {
+  try {
+    const data = await apiJson(`/invoices/${id}/${action}`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+    if (!data) return;
+    await selectInvoice(id);
+    const s = await apiJson('/dashboard/summary');
+    if (s) { summary = s; renderKPIs(); }
+    const updated = await apiJson(`/invoices/${id}`);
+    if (updated) {
+      const idx = allInvoices.findIndex(i => i.invoice_id === id);
+      if (idx !== -1) {
+        allInvoices[idx] = { ...allInvoices[idx], status: updated.latest_status?.status || allInvoices[idx].status };
+        updateTabCounts();
+        applyFiltersAndSort();
+      }
+    }
+  } catch (err) {
+    alert(`Action failed: ${err.message}`);
+  }
+}
+
+// ── Format helpers ────────────────────────────────────────────────────────
+function esc(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function reformatNumbers(text) {
+  return text.replace(
+    /\b(\d{1,3}(?:,\d{3})+)(\.\d+)?|\b(\d+)\.(\d+)\b/g,
+    (_, int1, dec1, int2, dec2) => {
+      if (int1 !== undefined) {
+        return int1.replace(/,/g, '.') + (dec1 ? dec1.replace('.', ',') : '');
+      }
+      return int2 + ',' + dec2;
+    }
+  );
+}
+
+function fmtCurrency(val, currency) {
+  if (val == null) return '—';
+  const num = parseFloat(val);
+  if (!currency) {
+    return new Intl.NumberFormat('nl-NL', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(num);
+  }
+  return new Intl.NumberFormat('nl-NL', {
+    style: 'currency',
+    currency: currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d + (d.includes('T') ? '' : 'T00:00:00'));
+  return dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function fmtDateTime(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-GB', { day:'2-digit', month:'short' })
+    + ' ' + dt.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+}
+
+function fmtAction(action, payload) {
+  const map = {
+    manual_approval:   'Manually approved',
+    manual_rejection:  `Rejected: ${payload?.reason || ''}`,
+    query_raised:      `Query raised: ${payload?.message || ''}`,
+    validation_complete: `Validation complete — score ${payload?.score ?? '?'}, ${payload?.status ?? ''}`,
+    extraction_complete: 'Extraction complete',
+    invoice_received:    'Invoice received',
+    notification_approved: 'Approval notification sent',
+    notification_rejected: 'Rejection notification sent',
+  };
+  return map[action] || action.replace(/_/g,' ');
+}
+
+function confClass(score) {
+  if (score == null) return 'text-muted';
+  return score >= 80 ? 'conf-high' : score >= 50 ? 'conf-medium' : 'conf-low';
+}
+
+function renderBadge(status) {
+  const cls = {
+    escalated:        'badge-escalated',
+    flagged:          'badge-flagged',
+    approved:         'badge-approved',
+    rejected:         'badge-rejected',
+    extracted:        'badge-pending',
+    pending_approval: 'badge-pending_approval',
+    query_raised:     'badge-query_raised',
+  }[status] || 'badge-default';
+  return `<span class="badge ${cls}">${(status || '—').replace(/_/g,' ')}</span>`;
+}
+
+// ── Nav + tab + filter events ─────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+
+    const view = el.dataset.view;
+    document.getElementById('page-title').textContent = el.textContent.trim();
+
+    if (view === 'audit') {
+      showAuditLogView();
+      return;
+    }
+
+    if (view === 'rules') {
+      showRulesView();
+      return;
+    }
+
+    showInvoiceView();
+
+    if (view === 'queue') {
+      clearAllFilters();
+    } else if (view === 'approved') {
+      currentFilter = 'approved';
+      document.querySelectorAll('#tab-group .tab').forEach(t => t.classList.remove('active'));
+      const t = document.querySelector('#tab-group .tab[data-status="approved"]');
+      if (t) t.classList.add('active');
+      applyFiltersAndSort();
+    } else if (view === 'rejected') {
+      currentFilter = 'rejected';
+      document.querySelectorAll('#tab-group .tab').forEach(t => t.classList.remove('active'));
+      applyFiltersAndSort();
+    }
+  });
+});
+
+document.getElementById('btn-back-to-invoices').addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('.nav-item[data-view="queue"]').classList.add('active');
+  document.getElementById('page-title').textContent = 'Invoice Queue';
+  showInvoiceView();
+});
+
+document.querySelectorAll('#tab-group .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('#tab-group .tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.status;
+    applyFiltersAndSort();
+  });
+});
+
+document.getElementById('filter-sort').addEventListener('change', e => {
+  currentSort = e.target.value;
+  applyFiltersAndSort();
+});
+
+document.getElementById('sort-dir-btn').addEventListener('click', () => {
+  sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+  document.getElementById('sort-dir-btn').textContent = sortDir === 'desc' ? '↓' : '↑';
+  applyFiltersAndSort();
+});
+
+document.getElementById('filter-vendor').addEventListener('change', applyFiltersAndSort);
+document.getElementById('filter-confidence').addEventListener('change', applyFiltersAndSort);
+
+document.getElementById('filter-date-from').addEventListener('change', e => {
+  dateFrom = e.target.value;
+  applyFiltersAndSort();
+});
+document.getElementById('filter-date-to').addEventListener('change', e => {
+  dateTo = e.target.value;
+  applyFiltersAndSort();
+});
+
+document.getElementById('invoice-search').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  document.getElementById('search-clear').classList.toggle('hidden', !searchQuery);
+  applyFiltersAndSort();
+});
+
+document.getElementById('search-clear').addEventListener('click', () => {
+  searchQuery = '';
+  document.getElementById('invoice-search').value = '';
+  document.getElementById('search-clear').classList.add('hidden');
+  applyFiltersAndSort();
+});
+
+document.getElementById('btn-refresh').addEventListener('click', async () => {
+  const s = await apiJson('/dashboard/summary');
+  if (s) { summary = s; renderKPIs(); }
+  await loadInvoices();
+  if (selectedId) selectInvoice(selectedId);
+});
+
+document.getElementById('btn-export').addEventListener('click', () => {
+  alert('Export: CSV download would be triggered here.');
+});
+
+document.getElementById('btn-logout').addEventListener('click', handleLogout);
+document.getElementById('login-form').addEventListener('submit', handleLogin);
+document.getElementById('vendor-login-form').addEventListener('submit', handleVendorLogin);
+
+// ── Upload Invoice ─────────────────────────────────────────────────────────
+document.getElementById('btn-upload-invoice').addEventListener('click', () => {
+  document.getElementById('upload-invoice-form').reset();
+  document.getElementById('upload-error').style.display = 'none';
+  document.getElementById('upload-submit-btn').disabled = false;
+  document.getElementById('upload-submit-btn').textContent = 'Upload & Queue';
+  document.getElementById('upload-modal-overlay').classList.remove('hidden');
+});
+
+document.getElementById('upload-cancel-btn').addEventListener('click', () => {
+  document.getElementById('upload-modal-overlay').classList.add('hidden');
+});
+
+document.getElementById('upload-modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('upload-modal-overlay'))
+    document.getElementById('upload-modal-overlay').classList.add('hidden');
+});
+
+document.getElementById('upload-invoice-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fileInput = document.getElementById('upload-file-input');
+  const errEl     = document.getElementById('upload-error');
+  const btn       = document.getElementById('upload-submit-btn');
+  if (!fileInput.files.length) { errEl.textContent = 'Please select a file.'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true; btn.textContent = 'Uploading…';
+  errEl.style.display = 'none';
+
+  const form = new FormData();
+  form.append('file', fileInput.files[0]);
+  const vendorHint = document.getElementById('upload-vendor-hint').value.trim();
+  const poHint     = document.getElementById('upload-po-hint').value.trim();
+  const notes      = document.getElementById('upload-notes').value.trim();
+  if (vendorHint) form.append('vendor_hint', vendorHint);
+  if (poHint)     form.append('po_number_hint', poHint);
+  if (notes)      form.append('notes', notes);
+
+  try {
+    const resp = await fetch(`${API_BASE}/invoices/upload`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + getToken() },
+      body: form,
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || 'Upload failed');
+    document.getElementById('upload-modal-overlay').classList.add('hidden');
+    // refresh the queue after a short delay to let the worker process it
+    setTimeout(async () => {
+      const s = await apiJson('/dashboard/summary');
+      if (s) { summary = s; renderKPIs(); }
+      await loadInvoices();
+    }, 3000);
+    alert(`Invoice queued successfully (Queue ID: ${data.queue_id}). It will appear in the queue once extracted.`);
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Upload & Queue';
+  }
+});
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.add('hidden');
+  }
+});
+
+// ── Start ─────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

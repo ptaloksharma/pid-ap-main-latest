@@ -1,0 +1,74 @@
+database:
+  host: "${DB_HOST}"
+  port: 5432
+  name: "${DB_NAME}"
+  user: "${DB_USER}"
+  password: "${DB_PASSWORD}"
+
+aws:
+  region: "${AWS_REGION}"
+  s3_bucket: "${AWS_S3_BUCKET}"
+  sqs_queue_url: "${AWS_SQS_QUEUE_URL}"
+
+extraction:
+  primary_model: azure_document_intelligence
+  azure_enabled: true          # set true when Azure credentials are configured
+  azure:
+    endpoint: "${AZURE_DOC_INTELLIGENCE_ENDPOINT}"
+    key: "${AZURE_DOC_INTELLIGENCE_KEY}"
+  fallback_model: claude_vision
+  claude_model: "claude-sonnet-4-5"
+  claude_api_key: "${ANTHROPIC_API_KEY}"
+
+folders:
+  inbox: "inbox/"
+  processing: "processing/"
+  failed: "failed/"
+
+ingestion:
+  supported_extensions:
+    - ".pdf"
+    - ".png"
+    - ".jpg"
+    - ".jpeg"
+    - ".tiff"
+
+email:
+  smtp_host: "${SMTP_HOST}"
+  smtp_port: 587
+  smtp_user: "${SMTP_USER}"
+  smtp_password: "${SMTP_PASSWORD}"
+  from_address: "${APPROVAL_FROM_EMAIL}"
+  approval_recipient: "${APPROVAL_TO_EMAIL}"
+
+validation_rules:
+  vendor_registration_check: true
+  po_existence_check:        true
+  vendor_match:              true
+  vendor_match_threshold:   0.90
+  amount_match:             true
+  amount_tolerance_pct:     2.0
+  goods_receipt_check:      true
+  duplicate_check:          true
+  duplicate_window_days:    7
+  tax_validation:           true
+  tax_tolerance_pct:        1.0
+  date_logic:               true
+  currency_check:           true
+
+scoring_weights:
+  vendor_registration_check: 25
+  duplicate_check:           40
+  vendor_match:              20
+  amount_match:             15
+  goods_receipt_check:      10
+  tax_validation:            7
+  currency_check:            5
+  date_logic:                3
+
+coding:
+  enabled:                  true
+  model:                    "claude-sonnet-4-6"
+  confidence_thresholds:
+    high:                   85
+    medium:                 60

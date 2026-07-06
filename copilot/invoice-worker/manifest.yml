@@ -1,0 +1,54 @@
+# The manifest for the "invoice-worker" service.
+# Type: Worker Service — no load balancer, no public endpoint.
+# Polls the SQS ingestion queue and runs the extraction/validation pipeline.
+# Read the full specification at:
+#  https://aws.github.io/copilot-cli/docs/manifest/worker-service/
+
+name: invoice-worker
+type: Worker Service
+
+image:
+  build:
+    dockerfile: Dockerfile.worker
+    context: .
+  # No port — this service has no inbound traffic.
+
+cpu: 512      # More CPU than the API — extraction is compute-heavy.
+memory: 1024  # Claude/Azure responses can be large; 1 GB gives headroom.
+count: 1      # Scale up if invoice volume grows.
+exec: true    # Allow copilot svc exec for debugging.
+
+network:
+  connect: true  # Allows intra-environment traffic (e.g. to invoice-service).
+
+# SQS subscription — Copilot creates the queue and wires up the S3 event
+# notification automatically when subscribe is configured.
+# If you manage the SQS queue manually, remove this block and set
+# AWS_SQS_QUEUE_URL directly in secrets below.
+subscribe:
+  topics:
+    - name: invoice-uploads      # SNS topic name (or remove if using S3 → SQS directly)
+      service: invoice-service   # The service that publishes to this topic
+
+variables:
+  AWS_REGION: eu-central-1
+  AWS_S3_BUCKET: ap-studio-invoices
+  JWT_EXPIRE_HOURS: "24"
+  AZURE_ENABLED: "true"
+
+secrets:
+  DATABASE_URL:                    /ap-studio/DATABASE_URL
+  ANTHROPIC_API_KEY:               /ap-studio/ANTHROPIC_API_KEY
+  AWS_SQS_QUEUE_URL:               /ap-studio/AWS_SQS_QUEUE_URL
+  AZURE_DOC_INTELLIGENCE_ENDPOINT: /ap-studio/AZURE_DOC_INTELLIGENCE_ENDPOINT
+  AZURE_DOC_INTELLIGENCE_KEY:      /ap-studio/AZURE_DOC_INTELLIGENCE_KEY
+
+# Scale the worker based on SQS queue depth.
+#environments:
+#  production:
+#    count:
+#      spot: 2
+#      range: 1-5
+#      cpu_percentage: 70
+#      requests: 0
+#      queue_delay: 60s   # Add tasks when messages wait > 60 s

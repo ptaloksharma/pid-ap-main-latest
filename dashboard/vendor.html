@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>πd AP — Vendor Portal</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13.5px; color: #1a202c; background: #f1f3f6; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+.hidden { display: none !important; }
+
+/* ── Loading ── */
+#vp-loading { display: flex; align-items: center; justify-content: center; min-height: 100vh; font-size: 14px; color: #9ca3af; }
+
+/* ── App layout ── */
+#vp-app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ── */
+.vp-sidebar {
+  width: 220px; min-width: 220px; background: #fff;
+  border-right: 1px solid #e2e8f0;
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.vp-brand {
+  padding: 18px 16px 14px;
+  font-size: 14px; font-weight: 700; color: #0ea5e9;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex; align-items: center; gap: 8px;
+}
+.vp-brand-tag {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #fff; background: #0ea5e9;
+  padding: 2px 6px; border-radius: 4px;
+}
+.vp-nav { padding: 10px 0; flex: 1; }
+.vp-nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 9px 16px;
+  font-size: 13px; color: #4b5563; font-weight: 500;
+  border: none; background: none; text-align: left;
+  border-left: 3px solid transparent;
+}
+.vp-nav-btn:hover { background: #f0f9ff; color: #0ea5e9; border-left-color: #bae6fd; }
+.vp-nav-btn.active { background: #e0f2fe; color: #0ea5e9; border-left-color: #0ea5e9; font-weight: 600; }
+.vp-nav-icon { font-size: 15px; }
+.vp-nav-count {
+  margin-left: auto; font-size: 11px; font-weight: 600;
+  background: #f1f3f6; color: #6b7280; padding: 1px 6px; border-radius: 9px;
+}
+.vp-nav-btn.active .vp-nav-count { background: #bae6fd; color: #0369a1; }
+.vp-user-section {
+  padding: 12px 16px; border-top: 1px solid #e2e8f0; font-size: 12px;
+}
+.vp-user-name { font-weight: 600; color: #1a202c; }
+.vp-vendor-name { color: #6b7280; margin-top: 2px; font-size: 11.5px; }
+.vp-logout-btn {
+  margin-top: 8px; font-size: 12px; color: #9ca3af;
+  background: none; border: none; padding: 0; text-align: left;
+}
+.vp-logout-btn:hover { color: #dc2626; }
+.vp-portal-links {
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.vp-portal-links a { font-size: 11.5px; color: #6b7280; text-decoration: none; }
+.vp-portal-links a:hover { color: #0ea5e9; text-decoration: underline; }
+
+/* ── Main ── */
+.vp-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ── Views ── */
+.vp-view { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+/* ── Topbar ── */
+.vp-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; background: #fff; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.vp-topbar h1 { font-size: 16px; font-weight: 700; color: #1a202c; }
+.vp-refresh-btn {
+  padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+  border: 1px solid #d1d5db; border-radius: 5px; background: #fff; color: #374151;
+}
+.vp-refresh-btn:hover { border-color: #9ca3af; background: #f9fafb; }
+
+/* ── Submit view ── */
+.vp-content-scroll { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+
+.vp-upload-card, .vp-form-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px;
+}
+
+.vp-drop-zone {
+  border: 2px dashed #cbd5e1; border-radius: 8px; padding: 40px 20px;
+  text-align: center; cursor: pointer; background: #f8fafc;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vp-drop-zone:hover, .vp-drop-hover { border-color: #0ea5e9; background: #f0f9ff; }
+.vp-drop-zone-filled { border-color: #22c55e; background: #f0fdf4; border-style: solid; }
+.vp-drop-icon { font-size: 36px; margin-bottom: 10px; }
+.vp-drop-text { font-size: 14px; font-weight: 600; color: #1a202c; margin-bottom: 4px; }
+.vp-drop-sub { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+.vp-drop-types { font-size: 11.5px; color: #9ca3af; }
+
+.vp-file-selected-content { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.vp-file-check { font-size: 24px; color: #22c55e; }
+.vp-file-name-display { font-size: 13px; font-weight: 600; color: #1a202c; }
+.vp-clear-file {
+  font-size: 12px; color: #9ca3af; background: none; border: none; padding: 4px 8px;
+  border: 1px solid #e2e8f0; border-radius: 4px;
+}
+.vp-clear-file:hover { color: #dc2626; border-color: #fca5a5; }
+
+.vp-form-title { font-size: 13px; font-weight: 700; color: #1a202c; margin-bottom: 4px; }
+.vp-form-optional { font-size: 12px; color: #9ca3af; font-weight: 400; }
+.vp-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; margin-bottom: 14px; }
+.vp-field { display: flex; flex-direction: column; gap: 5px; }
+.vp-field label { font-size: 12px; font-weight: 600; color: #374151; }
+.vp-field input, .vp-field textarea {
+  padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;
+}
+.vp-field input:focus, .vp-field textarea:focus {
+  outline: none; border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14,165,233,0.1);
+}
+.vp-field textarea { resize: vertical; min-height: 70px; }
+
+.vp-submit-btn {
+  padding: 10px 24px; border: none; border-radius: 7px;
+  background: #0ea5e9; color: #fff; font-weight: 700; font-size: 14px;
+  margin-top: 8px;
+}
+.vp-submit-btn:hover:not(:disabled) { background: #0284c7; }
+.vp-submit-btn:disabled { background: #bae6fd; cursor: not-allowed; }
+.vp-error-msg { color: #dc2626; font-size: 12.5px; margin-top: 8px; }
+
+/* Success state */
+.vp-success-card {
+  background: #fff; border: 2px solid #22c55e; border-radius: 10px;
+  padding: 40px 24px; text-align: center;
+}
+.vp-success-icon { font-size: 48px; margin-bottom: 12px; color: #22c55e; }
+.vp-success-title { font-size: 20px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
+.vp-success-sub { font-size: 13px; color: #6b7280; margin-bottom: 24px; line-height: 1.6; }
+.vp-success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.vp-btn-secondary {
+  padding: 9px 20px; border: 1px solid #d1d5db; border-radius: 6px;
+  background: #fff; color: #374151; font-size: 13px; font-weight: 600;
+}
+.vp-btn-secondary:hover { background: #f9fafb; border-color: #9ca3af; }
+.vp-btn-primary {
+  padding: 9px 20px; border: none; border-radius: 6px;
+  background: #0ea5e9; color: #fff; font-size: 13px; font-weight: 600;
+}
+.vp-btn-primary:hover { background: #0284c7; }
+
+/* ── Invoices view ── */
+.vp-stats-strip {
+  display: flex; gap: 12px; padding: 14px 24px;
+  background: #f1f3f6; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.vp-stat-card {
+  flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px;
+}
+.vp-stat-num { font-size: 24px; font-weight: 700; color: #1a202c; line-height: 1; }
+.vp-stat-label { font-size: 11.5px; color: #6b7280; margin-top: 3px; }
+.vp-stat-green .vp-stat-num { color: #16a34a; }
+.vp-stat-orange .vp-stat-num { color: #d97706; }
+.vp-stat-blue .vp-stat-num { color: #0ea5e9; }
+.vp-stat-red .vp-stat-num { color: #dc2626; }
+
+.vp-invoices-content { display: flex; flex: 1; overflow: hidden; }
+
+.vp-inv-list {
+  width: 360px; min-width: 360px; border-right: 1px solid #e2e8f0;
+  background: #fafbfc; overflow-y: auto; flex-shrink: 0;
+}
+.vp-inv-row {
+  padding: 14px 16px; border-bottom: 1px solid #eef0f3;
+  cursor: pointer; border-left: 3px solid transparent; background: #fff;
+}
+.vp-inv-row:hover { background: #f0f9ff; border-left-color: #bae6fd; }
+.vp-inv-row.selected { background: #e0f2fe; border-left-color: #0ea5e9; }
+.vp-inv-row-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.vp-inv-number { font-weight: 600; font-size: 12.5px; color: #1a202c; }
+.vp-inv-amount { font-weight: 600; font-size: 12.5px; color: #1a202c; }
+.vp-inv-row-bottom { display: flex; align-items: center; gap: 8px; }
+.vp-inv-date { font-size: 11px; color: #9ca3af; margin-left: auto; }
+.vp-query-indicator { font-size: 11px; color: #0369a1; margin-top: 5px; }
+
+.vp-status-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.vp-status-green  { background: #dcfce7; color: #166534; }
+.vp-status-orange { background: #fef3c7; color: #92400e; }
+.vp-status-blue   { background: #e0f2fe; color: #0369a1; }
+.vp-status-red    { background: #fee2e2; color: #991b1b; }
+.vp-status-gray   { background: #f3f4f6; color: #6b7280; }
+
+.vp-empty-state {
+  padding: 60px 24px; text-align: center;
+}
+.vp-empty-icon { font-size: 40px; margin-bottom: 12px; }
+.vp-empty-title { font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.vp-empty-sub { font-size: 13px; color: #9ca3af; line-height: 1.5; }
+
+/* ── Detail panel ── */
+.vp-detail-panel {
+  flex: 1; overflow-y: auto; padding: 24px; background: #f1f3f6;
+}
+.vp-detail-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 20px;
+}
+.vp-detail-invnum { font-size: 18px; font-weight: 700; color: #1a202c; }
+.vp-detail-amount { font-size: 15px; color: #6b7280; margin-top: 2px; }
+.vp-close-btn {
+  background: none; border: none; font-size: 18px; color: #9ca3af; padding: 4px 8px;
+}
+.vp-close-btn:hover { color: #374151; }
+.vp-detail-status-badge { margin-bottom: 16px; font-size: 13px; padding: 5px 12px; }
+.vp-detail-loading { text-align: center; padding: 60px; color: #9ca3af; }
+
+/* Status timeline */
+.vp-timeline { display: flex; align-items: center; margin-bottom: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; }
+.vp-tl-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
+.vp-tl-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  background: #e2e8f0; color: #9ca3af; border: 2px solid #e2e8f0;
+}
+.vp-tl-done .vp-tl-dot { background: #22c55e; color: #fff; border-color: #22c55e; }
+.vp-tl-current .vp-tl-dot { background: #fff; color: #0ea5e9; border-color: #0ea5e9; }
+.vp-tl-label { font-size: 11px; color: #6b7280; white-space: nowrap; }
+.vp-tl-done .vp-tl-label { color: #374151; font-weight: 600; }
+.vp-tl-current .vp-tl-label { color: #0ea5e9; font-weight: 600; }
+.vp-tl-line { flex: 1; height: 2px; background: #e2e8f0; margin: 0 4px; margin-bottom: 22px; }
+.vp-tl-line-done { background: #22c55e; }
+
+/* Query box */
+.vp-query-box {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 16px;
+}
+.vp-query-box-title { font-size: 12.5px; font-weight: 700; color: #1d4ed8; margin-bottom: 6px; }
+.vp-query-box-text { font-size: 13px; color: #1e40af; line-height: 1.5; }
+
+.vp-rationale-box {
+  background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 16px; font-size: 13px; color: #374151; line-height: 1.6;
+  font-style: italic;
+}
+
+/* Detail sections */
+.vp-detail-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; }
+.vp-detail-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.7px; color: #9ca3af; margin-bottom: 12px;
+}
+.vp-detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.vp-detail-field label { font-size: 10.5px; color: #9ca3af; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+.vp-detail-field span { font-size: 13px; color: #1a202c; font-weight: 500; }
+
+/* Validation checks */
+.vp-checks-list { display: flex; flex-direction: column; gap: 6px; }
+.vp-check-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.vp-check-icon { font-size: 13px; width: 18px; text-align: center; font-weight: 700; }
+.vp-check-pass { color: #374151; }
+.vp-check-pass .vp-check-icon { color: #16a34a; }
+.vp-check-fail { color: #6b7280; }
+.vp-check-fail .vp-check-icon { color: #dc2626; }
+.vp-check-skip { color: #9ca3af; }
+.vp-check-skip .vp-check-icon { color: #d1d5db; }
+
+/* Line items table */
+.vp-line-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.vp-line-table th {
+  text-align: left; padding: 7px 10px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0;
+}
+.vp-line-table td { padding: 8px 10px; border-bottom: 1px solid #f1f3f6; }
+.vp-line-table tbody tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<div id="vp-loading">Loading…</div>
+
+<div id="vp-app" class="hidden">
+  <!-- Sidebar -->
+  <aside class="vp-sidebar">
+    <div class="vp-brand">πd AP <span class="vp-brand-tag">Vendor</span></div>
+    <nav class="vp-nav">
+      <button class="vp-nav-btn active" data-view="submit" onclick="switchView('submit')">
+        <span class="vp-nav-icon">📤</span> Submit Invoice
+      </button>
+      <button class="vp-nav-btn" data-view="invoices" onclick="switchView('invoices')">
+        <span class="vp-nav-icon">📋</span> My Invoices
+        <span class="vp-nav-count" id="vp-inv-count"></span>
+      </button>
+    </nav>
+    <div class="vp-user-section">
+      <div class="vp-user-name" id="vp-user-name"></div>
+      <div class="vp-vendor-name" id="vp-vendor-name"></div>
+      <div class="vp-portal-links">
+        <a href="/" target="_blank" rel="noopener">↗ Client Portal</a>
+        <a href="/admin-portal" target="_blank" rel="noopener">↗ Admin Portal</a>
+        <a href="/telemetry" target="_blank" rel="noopener">↗ Telemetry Monitor</a>
+      </div>
+      <button class="vp-logout-btn" onclick="vpLogout()">Sign out</button>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="vp-main">
+
+    <!-- ── Submit invoice view ── -->
+    <div id="vp-view-submit" class="vp-view">
+      <div class="vp-topbar">
+        <h1>Submit Invoice</h1>
+      </div>
+      <div class="vp-content-scroll">
+
+        <div class="vp-upload-card" id="vp-upload-card">
+          <div id="vp-drop-zone" class="vp-drop-zone">
+            <div id="vp-drop-content">
+              <div class="vp-drop-icon">📄</div>
+              <div class="vp-drop-text">Drag &amp; drop your invoice here</div>
+              <div class="vp-drop-sub">or click to browse files</div>
+              <div class="vp-drop-types">PDF · PNG · JPG · TIFF</div>
+            </div>
+            <div id="vp-file-selected" class="vp-file-selected-content hidden">
+              <span class="vp-file-check">✓</span>
+              <span id="vp-file-name" class="vp-file-name-display"></span>
+              <button class="vp-clear-file" onclick="clearFile(event)">Remove</button>
+            </div>
+          </div>
+          <input type="file" id="vp-file-input" accept=".pdf,.png,.jpg,.jpeg,.tiff" class="hidden" />
+        </div>
+
+        <div class="vp-form-card" id="vp-form-card">
+          <div class="vp-form-title">
+            Additional details
+            <span class="vp-form-optional">— optional, fill in only if not on the invoice</span>
+          </div>
+          <div class="vp-form-grid">
+            <div class="vp-field">
+              <label for="vp-inv-num">Invoice Number</label>
+              <input type="text" id="vp-inv-num" placeholder="e.g. INV-2026-001" />
+            </div>
+            <div class="vp-field">
+              <label for="vp-inv-date">Invoice Date</label>
+              <input type="date" id="vp-inv-date" />
+            </div>
+            <div class="vp-field">
+              <label for="vp-due-date">Due Date</label>
+              <input type="date" id="vp-due-date" />
+            </div>
+            <div class="vp-field">
+              <label for="vp-po-ref">PO Reference</label>
+              <input type="text" id="vp-po-ref" placeholder="e.g. PO-2026-007" />
+            </div>
+          </div>
+          <div class="vp-field">
+            <label for="vp-notes">Notes to AP Team</label>
+            <textarea id="vp-notes" placeholder="Any additional information for the AP team…"></textarea>
+          </div>
+          <button id="vp-submit-btn" class="vp-submit-btn" disabled>Submit Invoice</button>
+          <div id="vp-submit-error" class="vp-error-msg hidden"></div>
+        </div>
+
+        <div class="vp-success-card hidden" id="vp-submit-success">
+          <div class="vp-success-icon">✓</div>
+          <div class="vp-success-title">Invoice submitted successfully</div>
+          <div class="vp-success-sub">
+            Your invoice has been received and is being processed by our AP team.<br>
+            You can track its progress in <strong>My Invoices</strong>.
+          </div>
+          <div class="vp-success-actions">
+            <button class="vp-btn-secondary" onclick="resetSubmitForm()">Submit another</button>
+            <button class="vp-btn-primary" onclick="switchView('invoices')">View My Invoices →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── My invoices view ── -->
+    <div id="vp-view-invoices" class="vp-view hidden">
+      <div class="vp-topbar">
+        <h1>My Invoices</h1>
+        <button class="vp-refresh-btn" onclick="loadMyInvoices()">↻ Refresh</button>
+      </div>
+      <div class="vp-stats-strip">
+        <div class="vp-stat-card">
+          <div class="vp-stat-num" id="vp-stat-total">—</div>
+          <div class="vp-stat-label">Total</div>
+        </div>
+        <div class="vp-stat-card vp-stat-green">
+          <div class="vp-stat-num" id="vp-stat-approved">—</div>
+          <div class="vp-stat-label">Approved</div>
+        </div>
+        <div class="vp-stat-card vp-stat-orange">
+          <div class="vp-stat-num" id="vp-stat-review">—</div>
+          <div class="vp-stat-label">Under Review</div>
+        </div>
+        <div class="vp-stat-card vp-stat-blue">
+          <div class="vp-stat-num" id="vp-stat-query">—</div>
+          <div class="vp-stat-label">Queries</div>
+        </div>
+        <div class="vp-stat-card vp-stat-red">
+          <div class="vp-stat-num" id="vp-stat-rejected">—</div>
+          <div class="vp-stat-label">Rejected</div>
+        </div>
+      </div>
+      <div class="vp-invoices-content">
+        <div class="vp-inv-list" id="vp-inv-list"></div>
+        <div id="vp-detail-panel" class="vp-detail-panel hidden"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const API_BASE   = window.location.origin;
+const VP_TOKEN_KEY = 'vp_token';
+let vpUser     = null;
+let vpInvoices = [];
+let selectedInvId = null;
+
+function parseJwt(token) {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    return JSON.parse(atob(b64));
+  } catch { return {}; }
+}
+
+const getVpToken  = () => localStorage.getItem(VP_TOKEN_KEY);
+const clearVpToken = () => localStorage.removeItem(VP_TOKEN_KEY);
+
+async function vpApi(path, options = {}) {
+  const token = getVpToken();
+  const headers = { ...(options.headers || {}) };
+  if (!(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  try {
+    const resp = await fetch(API_BASE + path, { ...options, headers });
+    if (resp.status === 401) { vpLogout(); return null; }
+    return resp;
+  } catch (e) { console.error('API error:', e); return null; }
+}
+
+async function vpApiJson(path, options = {}) {
+  const resp = await vpApi(path, options);
+  if (!resp) return null;
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.detail || `HTTP ${resp.status}`);
+  }
+  return resp.json();
+}
+
+// ── Auth guard + init ──────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  const token = getVpToken();
+  if (!token) { window.location.href = '/?portal=vendor'; return; }
+  const payload = parseJwt(token);
+  if (payload.role !== 'vendor') { clearVpToken(); window.location.href = '/?portal=vendor'; return; }
+
+  vpUser = {
+    email:       payload.sub,
+    full_name:   payload.full_name || payload.sub,
+    vendor_id:   payload.vendor_id,
+    vendor_name: payload.vendor_name || 'Your Company',
+  };
+  document.getElementById('vp-user-name').textContent   = vpUser.full_name;
+  document.getElementById('vp-vendor-name').textContent = vpUser.vendor_name;
+  document.getElementById('vp-loading').classList.add('hidden');
+  document.getElementById('vp-app').classList.remove('hidden');
+
+  setupDragDrop();
+  loadMyInvoices();
+});
+
+function vpLogout() { clearVpToken(); window.location.href = '/?portal=vendor'; }
+
+function switchView(view) {
+  document.querySelectorAll('.vp-view').forEach(v => v.classList.add('hidden'));
+  document.getElementById(`vp-view-${view}`).classList.remove('hidden');
+  document.querySelectorAll('.vp-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  if (view === 'invoices') loadMyInvoices();
+}
+
+// ── File handling ──────────────────────────────────────────────────────────
+
+let selectedFile = null;
+
+document.getElementById('vp-drop-zone').addEventListener('click', () => {
+  document.getElementById('vp-file-input').click();
+});
+document.getElementById('vp-file-input').addEventListener('change', e => handleFileSelect(e.target.files[0]));
+
+function handleFileSelect(file) {
+  if (!file) return;
+  selectedFile = file;
+  document.getElementById('vp-drop-content').classList.add('hidden');
+  document.getElementById('vp-file-selected').classList.remove('hidden');
+  document.getElementById('vp-file-name').textContent = file.name;
+  document.getElementById('vp-submit-btn').disabled = false;
+  document.getElementById('vp-drop-zone').classList.add('vp-drop-zone-filled');
+}
+
+function clearFile(e) {
+  e.stopPropagation();
+  selectedFile = null;
+  document.getElementById('vp-file-input').value = '';
+  document.getElementById('vp-drop-content').classList.remove('hidden');
+  document.getElementById('vp-file-selected').classList.add('hidden');
+  document.getElementById('vp-submit-btn').disabled = true;
+  document.getElementById('vp-drop-zone').classList.remove('vp-drop-zone-filled');
+}
+
+function setupDragDrop() {
+  const dz = document.getElementById('vp-drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('vp-drop-hover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('vp-drop-hover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('vp-drop-hover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFileSelect(file);
+  });
+}
+
+// ── Submit invoice ─────────────────────────────────────────────────────────
+
+document.getElementById('vp-submit-btn').addEventListener('click', submitInvoice);
+
+async function submitInvoice() {
+  if (!selectedFile) return;
+  const btn   = document.getElementById('vp-submit-btn');
+  const errEl = document.getElementById('vp-submit-error');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+  errEl.classList.add('hidden');
+  try {
+    const fd = new FormData();
+    fd.append('file', selectedFile);
+    const invNum  = document.getElementById('vp-inv-num').value.trim();
+    const invDate = document.getElementById('vp-inv-date').value;
+    const dueDate = document.getElementById('vp-due-date').value;
+    const poRef   = document.getElementById('vp-po-ref').value.trim();
+    const notes   = document.getElementById('vp-notes').value.trim();
+    if (invNum)  fd.append('invoice_number', invNum);
+    if (invDate) fd.append('invoice_date', invDate);
+    if (dueDate) fd.append('due_date', dueDate);
+    if (poRef)   fd.append('po_number_hint', poRef);
+    if (notes)   fd.append('notes', notes);
+
+    const resp = await vpApi('/vendor/invoices/upload', { method: 'POST', body: fd });
+    if (!resp) return;
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.detail || `Error ${resp.status}`);
+    }
+    document.getElementById('vp-upload-card').classList.add('hidden');
+    document.getElementById('vp-form-card').classList.add('hidden');
+    document.getElementById('vp-submit-success').classList.remove('hidden');
+    await loadMyInvoices();
+  } catch (err) {
+    errEl.textContent = err.message || 'Submission failed. Please try again.';
+    errEl.classList.remove('hidden');
+    btn.disabled = false; btn.textContent = 'Submit Invoice';
+  }
+}
+
+function resetSubmitForm() {
+  selectedFile = null;
+  ['vp-file-input','vp-inv-num','vp-inv-date','vp-due-date','vp-po-ref','vp-notes']
+    .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('vp-drop-content').classList.remove('hidden');
+  document.getElementById('vp-file-selected').classList.add('hidden');
+  document.getElementById('vp-submit-btn').disabled = true;
+  document.getElementById('vp-submit-btn').textContent = 'Submit Invoice';
+  document.getElementById('vp-drop-zone').classList.remove('vp-drop-zone-filled');
+  document.getElementById('vp-submit-error').classList.add('hidden');
+  document.getElementById('vp-upload-card').classList.remove('hidden');
+  document.getElementById('vp-form-card').classList.remove('hidden');
+  document.getElementById('vp-submit-success').classList.add('hidden');
+}
+
+// ── Status mapping ─────────────────────────────────────────────────────────
+
+const VENDOR_STATUS = {
+  ingested:          { label: 'Received',          cls: 'vp-status-blue'   },
+  extracting:        { label: 'Processing',         cls: 'vp-status-blue'   },
+  extracted:         { label: 'Processing',         cls: 'vp-status-blue'   },
+  extraction_failed: { label: 'Processing Error',   cls: 'vp-status-red'    },
+  validating:        { label: 'Under Review',       cls: 'vp-status-orange' },
+  validated:         { label: 'Under Review',       cls: 'vp-status-orange' },
+  validation_failed: { label: 'Review Error',       cls: 'vp-status-red'    },
+  pending_approval:  { label: 'Awaiting Approval',  cls: 'vp-status-orange' },
+  approved:          { label: 'Approved',           cls: 'vp-status-green'  },
+  rejected:          { label: 'Rejected',           cls: 'vp-status-red'    },
+  paid:              { label: 'Paid',               cls: 'vp-status-green'  },
+  flagged:           { label: 'Flagged for Review', cls: 'vp-status-orange' },
+  escalated:         { label: 'Under Escalation',   cls: 'vp-status-orange' },
+  query_raised:      { label: 'Query Raised',       cls: 'vp-status-blue'   },
+};
+
+function mapStatus(status) {
+  return VENDOR_STATUS[status] || { label: status || 'Received', cls: 'vp-status-gray' };
+}
+
+// ── Timeline ───────────────────────────────────────────────────────────────
+
+const STEP_MAP = {
+  ingested: 0, extracting: 1, extracted: 1, extraction_failed: 1,
+  validating: 2, validated: 2, validation_failed: 2,
+  pending_approval: 2, flagged: 2, escalated: 2, query_raised: 2,
+  approved: 3, rejected: 3, paid: 3,
+};
+const TL_LABELS = ['Received', 'Processing', 'Under Review', 'Outcome'];
+
+function statusTimeline(status) {
+  const current = STEP_MAP[status] ?? 0;
+  const isFinal = ['approved','rejected','paid'].includes(status);
+  return `<div class="vp-timeline">${TL_LABELS.map((label, i) => {
+    const done = i < current || (i === current && isFinal);
+    const active = i === current && !isFinal;
+    return `<div class="vp-tl-step ${done?'vp-tl-done':''} ${active?'vp-tl-current':''}">
+      <div class="vp-tl-dot">${done ? '✓' : (i+1)}</div>
+      <div class="vp-tl-label">${label}</div>
+    </div>${i < TL_LABELS.length-1 ? `<div class="vp-tl-line ${i<current?'vp-tl-line-done':''}"></div>` : ''}`;
+  }).join('')}</div>`;
+}
+
+// ── Invoice list ───────────────────────────────────────────────────────────
+
+async function loadMyInvoices() {
+  try {
+    const data = await vpApiJson('/vendor/invoices');
+    if (!data) return;
+    vpInvoices = data.items || [];
+    renderInvoiceList();
+    updateStats();
+    const badge = document.getElementById('vp-inv-count');
+    badge.textContent = vpInvoices.length > 0 ? vpInvoices.length : '';
+  } catch (err) { console.error('Failed to load invoices:', err); }
+}
+
+function updateStats() {
+  const t = vpInvoices.length;
+  const approved = vpInvoices.filter(i => ['approved','paid'].includes(i.status)).length;
+  const review   = vpInvoices.filter(i => ['validating','validated','pending_approval','flagged','escalated'].includes(i.status)).length;
+  const query    = vpInvoices.filter(i => i.status === 'query_raised').length;
+  const rejected = vpInvoices.filter(i => i.status === 'rejected').length;
+  document.getElementById('vp-stat-total').textContent    = t;
+  document.getElementById('vp-stat-approved').textContent = approved;
+  document.getElementById('vp-stat-review').textContent   = review;
+  document.getElementById('vp-stat-query').textContent    = query;
+  document.getElementById('vp-stat-rejected').textContent = rejected;
+}
+
+function esc(s) { return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function fmtAmt(amount, currency) {
+  if (amount == null) return '—';
+  try { return new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency||'GBP' }).format(amount); }
+  catch { return `${currency||''} ${parseFloat(amount).toFixed(2)}`; }
+}
+
+function renderInvoiceList() {
+  const el = document.getElementById('vp-inv-list');
+  if (!vpInvoices.length) {
+    el.innerHTML = `<div class="vp-empty-state">
+      <div class="vp-empty-icon">📋</div>
+      <div class="vp-empty-title">No invoices yet</div>
+      <div class="vp-empty-sub">Use Submit Invoice to send your first invoice to the AP team.</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = vpInvoices.map(inv => {
+    const s = mapStatus(inv.status);
+    return `<div class="vp-inv-row ${inv.invoice_id === selectedInvId ? 'selected' : ''}" onclick="selectInvoice(${inv.invoice_id})">
+      <div class="vp-inv-row-top">
+        <span class="vp-inv-number">${esc(inv.invoice_number || '—')}</span>
+        <span class="vp-inv-amount">${fmtAmt(inv.total_amount, inv.currency)}</span>
+      </div>
+      <div class="vp-inv-row-bottom">
+        <span class="vp-status-badge ${s.cls}">${s.label}</span>
+        <span class="vp-inv-date">${fmtDate(inv.created_at)}</span>
+      </div>
+      ${inv.status === 'query_raised' ? `<div class="vp-query-indicator">💬 AP team has a question</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── Invoice detail ─────────────────────────────────────────────────────────
+
+async function selectInvoice(id) {
+  selectedInvId = id;
+  renderInvoiceList();
+  const panel = document.getElementById('vp-detail-panel');
+  panel.classList.remove('hidden');
+  panel.innerHTML = '<div class="vp-detail-loading">Loading…</div>';
+  try {
+    const inv = await vpApiJson(`/vendor/invoices/${id}`);
+    if (!inv) return;
+    const ls = inv.latest_status || {};
+    const s  = mapStatus(ls.status);
+    const checks = ls.validation_result?.checks || {};
+    const CHECK_LABELS = {
+      vendor_registered: 'Vendor registration',
+      po_existence:      'PO reference found',
+      vendor_match:      'Vendor name match',
+      amount_match:      'Amount match',
+      goods_receipt:     'Goods receipt',
+      duplicate:         'Duplicate check',
+      tax:               'Tax validation',
+      date_logic:        'Date logic',
+      currency:          'Currency match',
+    };
+    const checksHtml = Object.entries(CHECK_LABELS).map(([key, label]) => {
+      const c = checks[key];
+      if (!c) return '';
+      const icon = c.skipped ? '—' : (c.passed ? '✓' : '✗');
+      const cls  = c.skipped ? 'vp-check-skip' : (c.passed ? 'vp-check-pass' : 'vp-check-fail');
+      return `<div class="vp-check-row ${cls}"><span class="vp-check-icon">${icon}</span><span>${label}</span></div>`;
+    }).filter(Boolean).join('');
+
+    const queryBox = ls.status === 'query_raised' && ls.notes
+      ? `<div class="vp-query-box">
+           <div class="vp-query-box-title">💬 Query from AP Team</div>
+           <div class="vp-query-box-text">${esc(ls.notes)}</div>
+         </div>` : '';
+
+    const lineItemsHtml = inv.line_items?.length
+      ? `<div class="vp-detail-section">
+           <div class="vp-detail-section-title">Line Items</div>
+           <table class="vp-line-table">
+             <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+             <tbody>${inv.line_items.map(l => `
+               <tr>
+                 <td>${l.line_number}</td>
+                 <td>${esc(l.description||'—')}</td>
+                 <td>${l.quantity??'—'}</td>
+                 <td>${l.unit_price!=null ? fmtAmt(l.unit_price, inv.currency) : '—'}</td>
+                 <td>${l.total_price!=null ? fmtAmt(l.total_price, inv.currency) : '—'}</td>
+               </tr>`).join('')}
+             </tbody>
+           </table>
+         </div>` : '';
+
+    panel.innerHTML = `
+      <div class="vp-detail-header">
+        <div>
+          <div class="vp-detail-invnum">${esc(inv.invoice_number||'—')}</div>
+          <div class="vp-detail-amount">${fmtAmt(inv.total_amount, inv.currency)}</div>
+        </div>
+        <button class="vp-close-btn" onclick="closeDetail()">✕</button>
+      </div>
+      ${statusTimeline(ls.status)}
+      <span class="vp-status-badge vp-detail-status-badge ${s.cls}">${s.label}</span>
+      ${queryBox}
+      ${ls.rationale ? `<div class="vp-rationale-box">${esc(ls.rationale)}</div>` : ''}
+      <div class="vp-detail-section">
+        <div class="vp-detail-section-title">Invoice Details</div>
+        <div class="vp-detail-grid">
+          <div class="vp-detail-field"><label>Invoice Date</label><span>${fmtDate(inv.invoice_date)}</span></div>
+          <div class="vp-detail-field"><label>Due Date</label><span>${fmtDate(inv.due_date)}</span></div>
+          <div class="vp-detail-field"><label>PO Reference</label><span>${esc(inv.po_number||'—')}</span></div>
+          <div class="vp-detail-field"><label>Submitted</label><span>${fmtDate(inv.created_at)}</span></div>
+        </div>
+      </div>
+      ${checksHtml ? `<div class="vp-detail-section">
+        <div class="vp-detail-section-title">Validation Summary</div>
+        <div class="vp-checks-list">${checksHtml}</div>
+      </div>` : ''}
+      ${lineItemsHtml}
+    `;
+  } catch (err) {
+    panel.innerHTML = `<div class="vp-error-msg">Failed to load invoice details: ${esc(err.message)}</div>`;
+  }
+}
+
+function closeDetail() {
+  selectedInvId = null;
+  document.getElementById('vp-detail-panel').classList.add('hidden');
+  renderInvoiceList();
+}
+</script>
+</body>
+</html>

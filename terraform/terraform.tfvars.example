@@ -1,0 +1,30 @@
+# ============================================================
+# Copy this file to terraform/terraform.tfvars and fill in values.
+# terraform.tfvars is gitignored — never commit it.
+# ============================================================
+
+# AWS region — where to create all resources
+aws_region = "eu-north-1"
+
+# EC2 size — t3.medium is enough for 3-5 clients (~$35/month)
+instance_type = "t3.medium"
+
+# S3 bucket name — must be globally unique across all of AWS
+# Add your company name to make it unique, e.g. "pid-ap-invoices-acme"
+s3_bucket_name = "pid-ap-invoices"
+
+# Your domain name — you must own this and be able to edit DNS records
+domain = "app.pidap.com"
+
+# GitHub repo (already set to your repo — change only if repo moves)
+github_repo = "https://github.com/ptaloksharma/pid-ap.git"
+
+# Anthropic API key — for Claude invoice extraction fallback
+anthropic_api_key = "sk-ant-..."
+
+# Azure Document Intelligence (primary extraction model)
+azure_doc_intelligence_endpoint = "https://YOUR_RESOURCE.cognitiveservices.azure.com/"
+azure_doc_intelligence_key      = "CHANGE_ME"
+
+# From address for email notifications
+smtp_from = "noreply@pidap.com"

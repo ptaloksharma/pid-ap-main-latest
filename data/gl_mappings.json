@@ -1,0 +1,101 @@
+[
+  {
+    "description_keywords": ["catalyst", "resin", "polymer", "chemical", "EDTA", "hydroxide", "solvent", "reagent", "compound", "deionized water"],
+    "gl": "5100",
+    "gl_label": "Chemical Supplies",
+    "cc": "1107",
+    "cc_label": "Chemical Procurement",
+    "pc": "P100",
+    "pc_label": "Chemical Operations"
+  },
+  {
+    "description_keywords": ["speaker", "cable", "television", "soundbar", "AV", "audio", "video", "receiver", "display", "screen", "projector", "microphone"],
+    "gl": "5200",
+    "gl_label": "AV and Electronics",
+    "cc": "1111",
+    "cc_label": "Equipment Procurement",
+    "pc": "P200",
+    "pc_label": "Capital Equipment"
+  },
+  {
+    "description_keywords": ["monitor", "office", "furniture", "supplies", "desk", "chair", "stationery", "ergonomic", "whiteboard", "filing"],
+    "gl": "5300",
+    "gl_label": "Office Equipment and Supplies",
+    "cc": "1112",
+    "cc_label": "Office Procurement",
+    "pc": "P300",
+    "pc_label": "Office Operations"
+  },
+  {
+    "description_keywords": ["VPS", "cloud", "hosting", "software", "license", "SaaS", "infrastructure", "server", "ERP", "CRM", "platform", "API", "subscription"],
+    "gl": "6200",
+    "gl_label": "IT and Hosting",
+    "cc": "1062",
+    "cc_label": "IT Department",
+    "pc": "P400",
+    "pc_label": "Technology Projects"
+  },
+  {
+    "description_keywords": ["material", "cement", "concrete", "siding", "construction", "aluminum", "steel", "structural", "building", "renovation"],
+    "gl": "5400",
+    "gl_label": "Construction Materials",
+    "cc": "1046",
+    "cc_label": "Facilities Capital",
+    "pc": "P500",
+    "pc_label": "Capital Projects"
+  },
+  {
+    "description_keywords": ["hardware", "case", "device", "component", "parts", "machined", "precision", "valve", "pump", "sensor", "industrial", "assembly"],
+    "gl": "5200",
+    "gl_label": "Hardware Components",
+    "cc": "1111",
+    "cc_label": "Equipment Procurement",
+    "pc": "P200",
+    "pc_label": "Capital Equipment"
+  },
+  {
+    "description_keywords": ["consulting", "advisory", "professional", "strategy", "legal", "audit", "due diligence", "retainer", "expert", "specialist"],
+    "gl": "6300",
+    "gl_label": "Professional Services",
+    "cc": "1044",
+    "cc_label": "Professional Services",
+    "pc": "P600",
+    "pc_label": "Professional Engagements"
+  },
+  {
+    "description_keywords": ["freight", "logistics", "shipping", "transport", "delivery", "courier", "customs", "clearance", "warehousing", "cargo", "brokerage"],
+    "gl": "6100",
+    "gl_label": "Logistics and Freight",
+    "cc": "1113",
+    "cc_label": "Logistics",
+    "pc": "P700",
+    "pc_label": "Supply Chain"
+  },
+  {
+    "description_keywords": ["facility", "maintenance", "cleaning", "repair", "HVAC", "waste", "security", "grounds", "janitorial", "building services"],
+    "gl": "6400",
+    "gl_label": "Facility Management",
+    "cc": "1046",
+    "cc_label": "Facilities Capital",
+    "pc": "P800",
+    "pc_label": "Facilities Operations"
+  },
+  {
+    "description_keywords": ["training", "development", "course", "workshop", "learning", "programme", "seminar", "coaching", "e-learning", "certification"],
+    "gl": "6500",
+    "gl_label": "Training and Development",
+    "cc": "1111",
+    "cc_label": "Equipment Procurement",
+    "pc": "P900",
+    "pc_label": "People Development"
+  },
+  {
+    "description_keywords": ["marketing", "design", "advertising", "campaign", "creative", "branding", "social media", "SEO", "digital", "print", "media"],
+    "gl": "6600",
+    "gl_label": "Marketing and Design",
+    "cc": "1112",
+    "cc_label": "Office Procurement",
+    "pc": "P1000",
+    "pc_label": "Marketing"
+  }
+]

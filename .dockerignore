@@ -1,0 +1,50 @@
+# Secrets — never bake into image
+.env
+.env.local
+*.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+tests/__pycache__/
+
+# Local data folders — files are in S3 on AWS
+data/inbox/
+data/processing/
+data/failed/
+mockinvoices/
+
+# Editor / OS noise
+.git/
+.gitignore
+*.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Docs and planning files
+docs/
+*.md
+!README.md
+
+# Copilot config — not needed inside container
+copilot/
+
+# Terraform — not needed inside container
+terraform/

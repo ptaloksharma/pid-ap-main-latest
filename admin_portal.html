@@ -1,0 +1,858 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>πd AP — Admin Portal</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13.5px; color: #1a202c; background: #f1f3f6; }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; font-size: 13px; }
+.hidden { display: none !important; }
+
+/* ── Loading ── */
+#loading {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; font-size: 14px; color: #9ca3af;
+}
+
+/* ── Login ── */
+#login-screen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; background: #f1f3f6;
+}
+.login-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+  padding: 36px 40px; width: 360px; box-shadow: 0 2px 12px rgba(0,0,0,.07);
+}
+.login-brand {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 700; color: #6d28d9;
+  margin-bottom: 22px;
+}
+.admin-badge {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #fff; background: #6d28d9;
+  padding: 2px 7px; border-radius: 4px;
+}
+.login-card h2 { font-size: 17px; font-weight: 700; color: #1a202c; margin-bottom: 20px; }
+.login-card label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+.login-card input {
+  width: 100%; padding: 8px 10px; border: 1px solid #d1d5db;
+  border-radius: 6px; font-size: 13px; color: #1a202c;
+  margin-bottom: 14px; background: #fff;
+}
+.login-card input:focus { outline: none; border-color: #6d28d9; box-shadow: 0 0 0 2px #ede9fe; }
+.login-card button[type=submit] {
+  width: 100%; padding: 9px; background: #6d28d9; color: #fff;
+  border: none; border-radius: 6px; font-size: 13.5px; font-weight: 600;
+  margin-top: 4px;
+}
+.login-card button[type=submit]:hover { background: #5b21b6; }
+.login-card button[type=submit]:disabled { background: #c4b5fd; cursor: not-allowed; }
+
+/* ── App layout ── */
+#admin-app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 230px; min-width: 230px; background: #fff;
+  border-right: 1px solid #e2e8f0;
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.sidebar-brand {
+  padding: 16px 16px 14px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 700; color: #6d28d9;
+  border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.brand-tag {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #fff; background: #6d28d9;
+  padding: 2px 7px; border-radius: 4px;
+}
+.sidebar-section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px 8px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.6px; color: #9ca3af; flex-shrink: 0;
+}
+.btn-new {
+  font-size: 11.5px; font-weight: 600; color: #6d28d9;
+  background: #ede9fe; border: none; border-radius: 5px;
+  padding: 3px 8px;
+}
+.btn-new:hover { background: #ddd6fe; }
+.tenant-list { flex: 1; overflow-y: auto; padding: 2px 8px 8px; }
+.no-tenants { font-size: 12px; color: #9ca3af; padding: 8px 8px; }
+.tenant-item {
+  display: block; width: 100%;
+  padding: 9px 10px; margin-bottom: 2px;
+  text-align: left; border: none; border-radius: 7px;
+  background: none; cursor: pointer;
+  border-left: 3px solid transparent;
+}
+.tenant-item:hover { background: #f5f3ff; }
+.tenant-item.active { background: #ede9fe; border-left-color: #6d28d9; }
+.tenant-item-name { display: block; font-size: 13px; font-weight: 600; color: #1a202c; }
+.tenant-item.active .tenant-item-name { color: #5b21b6; }
+.tenant-item-meta { display: block; font-size: 11px; color: #9ca3af; margin-top: 2px; }
+.sidebar-user {
+  padding: 12px 16px; border-top: 1px solid #e2e8f0;
+  font-size: 12px; flex-shrink: 0;
+}
+.sidebar-user-name { font-weight: 600; color: #1a202c; }
+.sidebar-user-role { color: #6b7280; margin-top: 2px; font-size: 11.5px; }
+.sidebar-logout { margin-top: 6px; font-size: 12px; color: #9ca3af; background: none; border: none; padding: 0; }
+.sidebar-logout:hover { color: #dc2626; }
+
+/* ── Main content ── */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ── Empty state ── */
+.empty-state {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  color: #9ca3af; font-size: 13.5px; line-height: 1.7; text-align: center;
+}
+
+/* ── Tenant detail ── */
+#tenant-detail { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 18px 24px 16px;
+  background: #fff; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+}
+.topbar h1 { font-size: 17px; font-weight: 700; color: #1a202c; }
+.detail-meta { font-size: 11.5px; color: #9ca3af; margin-top: 3px; }
+.btn-primary {
+  padding: 8px 16px; background: #6d28d9; color: #fff;
+  border: none; border-radius: 6px; font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+}
+.btn-primary:hover { background: #5b21b6; }
+.btn-primary:disabled { background: #c4b5fd; cursor: not-allowed; }
+
+/* ── Users table ── */
+.users-pane { flex: 1; overflow-y: auto; padding: 20px 24px; background: #f1f3f6; }
+.users-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 12.5px; }
+.users-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.5px; color: #9ca3af;
+  border-bottom: 1px solid #e2e8f0; background: #fafbfc;
+}
+.users-table td { padding: 11px 14px; border-bottom: 1px solid #f1f3f6; color: #374151; vertical-align: middle; }
+.users-table tr:last-child td { border-bottom: none; }
+.users-table tr:hover td { background: #fafbfc; }
+.loading-row { text-align: center; color: #9ca3af; padding: 24px 14px; }
+.error-row { color: #dc2626; }
+.no-users { text-align: center; color: #9ca3af; font-size: 13px; padding: 32px; background: #fff; border-radius: 8px; margin-top: 0; }
+
+/* Role badges */
+.role-badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 9px;
+}
+.role-ap_manager { background: #dbeafe; color: #1e40af; }
+.role-clerk      { background: #f3f4f6; color: #374151; }
+.role-admin      { background: #fce7f3; color: #9d174d; }
+
+/* Status badges */
+.status-badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 9px;
+}
+.status-badge.active   { background: #dcfce7; color: #166534; }
+.status-badge.inactive { background: #fee2e2; color: #991b1b; }
+
+/* Action buttons */
+.action-btn {
+  font-size: 11.5px; font-weight: 600; padding: 4px 10px;
+  border-radius: 5px; border: 1px solid;
+}
+.deactivate-btn { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
+.deactivate-btn:hover { background: #fee2e2; border-color: #f87171; }
+.activate-btn { color: #166534; border-color: #86efac; background: #f0fdf4; }
+.activate-btn:hover { background: #dcfce7; border-color: #4ade80; }
+
+/* ── Modal ── */
+#modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal {
+  background: #fff; border-radius: 10px; width: 440px; max-width: 95vw;
+  box-shadow: 0 8px 32px rgba(0,0,0,.18);
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 14px;
+  font-size: 14.5px; font-weight: 700; color: #1a202c;
+  border-bottom: 1px solid #e2e8f0;
+}
+.modal-close {
+  font-size: 16px; color: #9ca3af; background: none; border: none; line-height: 1;
+  padding: 2px 4px;
+}
+.modal-close:hover { color: #374151; }
+.form-group { padding: 14px 20px 0; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 8px 10px; border: 1px solid #d1d5db;
+  border-radius: 6px; font-size: 13px; color: #1a202c; background: #fff;
+}
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #6d28d9; box-shadow: 0 0 0 2px #ede9fe; }
+.field-hint { font-size: 11px; color: #9ca3af; margin-top: 4px; }
+.req { color: #dc2626; }
+.hint { font-weight: 400; color: #9ca3af; font-size: 11px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 8px;
+  padding: 16px 20px 18px; margin-top: 14px;
+}
+.btn-cancel {
+  padding: 7px 16px; border: 1px solid #d1d5db;
+  border-radius: 6px; background: #fff; color: #374151; font-size: 13px;
+}
+.btn-cancel:hover { background: #f9fafb; }
+
+/* ── Error message ── */
+.error-msg {
+  margin: 10px 20px 0;
+  background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px;
+  padding: 8px 12px; font-size: 12.5px; color: #b91c1c;
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 200;
+  padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,.15);
+}
+.toast-success { background: #166534; color: #fff; }
+.toast-error   { background: #991b1b; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div id="loading">Checking session…</div>
+
+<!-- Login Screen -->
+<div id="login-screen" class="hidden">
+  <div class="login-card">
+    <div class="login-brand">πd AP <span class="admin-badge">Admin</span></div>
+    <h2>Sign in to Admin Portal</h2>
+    <div id="login-error" class="error-msg hidden" style="margin: 0 0 14px;"></div>
+    <form id="login-form">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin@pidap.com" autocomplete="email" required />
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required />
+      <button type="submit" id="login-btn">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<!-- Admin App -->
+<div id="admin-app" class="hidden">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span>πd AP</span>
+      <span class="brand-tag">Admin</span>
+    </div>
+    <div class="sidebar-section-header">
+      <span>Clients</span>
+      <button id="new-tenant-btn" class="btn-new">+ New</button>
+    </div>
+    <nav id="tenant-list" class="tenant-list">
+      <div class="no-tenants">Loading…</div>
+    </nav>
+    <div class="sidebar-user">
+      <div id="admin-name" class="sidebar-user-name"></div>
+      <div class="sidebar-user-role">System Admin</div>
+      <button id="logout-btn" class="sidebar-logout">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div id="empty-state" class="empty-state">
+      Select a client from the left to manage their users,<br>or click <strong>+ New</strong> to onboard a new client.
+    </div>
+    <div id="tenant-detail" class="hidden">
+      <div class="topbar">
+        <div>
+          <h1 id="detail-name"></h1>
+          <div id="detail-meta" class="detail-meta"></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button id="add-user-btn" class="btn-primary">+ Add User</button>
+          <button id="add-vendor-btn" class="btn-primary" style="background:#10b981;">+ Add Vendor</button>
+        </div>
+      </div>
+      <div class="users-pane">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+        <div id="no-users" class="no-users hidden">No users yet. Click <strong>+ Add User</strong> to create one.</div>
+      </div>
+      <div class="users-pane" style="margin-top:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div style="font-size:14px; font-weight:700;">Vendors</div>
+          <div style="font-size:12px; color:#6b7280;">Manage vendors for this client</div>
+        </div>
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Terms</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="vendors-tbody"></tbody>
+        </table>
+        <div id="no-vendors" class="no-users hidden">No vendors yet. Click <strong>+ Add Vendor</strong> to create one.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal overlay -->
+<div id="modal-overlay" class="hidden">
+
+  <!-- New Tenant modal -->
+  <div id="modal-tenant" class="modal">
+    <div class="modal-header">
+      <span>New Client</span>
+      <button class="modal-close" id="close-tenant-modal">✕</button>
+    </div>
+    <form id="form-tenant">
+      <div class="form-group">
+        <label>Company Name <span class="req">*</span></label>
+        <input id="t-name" type="text" placeholder="e.g. Acme Corp" required />
+      </div>
+      <div class="form-group">
+        <label>Slug <span class="hint">— auto-generated from name if left blank</span></label>
+        <input id="t-slug" type="text" placeholder="e.g. acme-corp" pattern="[a-z0-9\-]+" />
+        <div class="field-hint">Lowercase letters, numbers and hyphens only.</div>
+      </div>
+      <div id="tenant-form-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancel-tenant-modal">Cancel</button>
+        <button type="submit" id="tenant-submit-btn" class="btn-primary">Create Client</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- New User modal -->
+  <div id="modal-user" class="modal hidden">
+    <div class="modal-header">
+      <span>Add User — <span id="modal-tenant-name" style="font-weight:400;color:#6b7280"></span></span>
+      <button class="modal-close" id="close-user-modal">✕</button>
+    </div>
+    <form id="form-user">
+      <div class="form-group">
+        <label>Full Name <span class="req">*</span></label>
+        <input id="u-fullname" type="text" placeholder="e.g. Jane Smith" required />
+      </div>
+      <div class="form-group">
+        <label>Email <span class="req">*</span></label>
+        <input id="u-email" type="email" placeholder="jane@acme.com" required />
+      </div>
+      <div class="form-group">
+        <label>Password <span class="req">*</span></label>
+        <input id="u-password" type="password" placeholder="Minimum 8 characters" required minlength="8" />
+      </div>
+      <div class="form-group">
+        <label>Role <span class="req">*</span></label>
+        <select id="u-role" required>
+          <option value="">— select —</option>
+          <option value="ap_manager">AP Manager (approve / reject invoices)</option>
+          <option value="clerk">Clerk (view only)</option>
+          <option value="admin">Admin (manage users)</option>
+        </select>
+      </div>
+      <div id="user-form-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancel-user-modal">Cancel</button>
+        <button type="submit" id="user-submit-btn" class="btn-primary">Create User</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="modal-vendor" class="modal hidden">
+    <div class="modal-header">
+      <span>Add Vendor — <span id="modal-tenant-name-vendor" style="font-weight:400;color:#6b7280"></span></span>
+      <button class="modal-close" id="close-vendor-modal">✕</button>
+    </div>
+    <form id="form-vendor">
+      <div class="form-group">
+        <label>Name <span class="req">*</span></label>
+        <input id="v-name" type="text" placeholder="e.g. Acme Supplies" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="v-email" type="email" placeholder="vendor@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input id="v-phone" type="text" placeholder="+1 555 123 4567" />
+      </div>
+      <div class="form-group">
+        <label>Payment Terms (days)</label>
+        <input id="v-terms" type="number" min="0" placeholder="30" value="30" />
+      </div>
+      <div class="form-group">
+        <label>Tax ID</label>
+        <input id="v-taxid" type="text" placeholder="123456789" />
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea id="v-address" rows="3" placeholder="Vendor address"></textarea>
+      </div>
+      <div id="vendor-form-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancel-vendor-modal">Cancel</button>
+        <button type="submit" id="vendor-submit-btn" class="btn-primary" style="background:#10b981;">Create Vendor</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Edit Vendor modal -->
+  <div id="modal-vendor-edit" class="modal hidden">
+    <div class="modal-header">
+      <span>Edit Vendor</span>
+      <button class="modal-close" id="close-vendor-edit-modal">✕</button>
+    </div>
+    <form id="form-vendor-edit">
+      <div class="form-group">
+        <label>Name <span class="req">*</span></label>
+        <input id="ve-name" type="text" placeholder="e.g. Acme Supplies" required />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="ve-email" type="email" placeholder="vendor@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input id="ve-phone" type="text" placeholder="+1 555 123 4567" />
+      </div>
+      <div class="form-group">
+        <label>Payment Terms (days)</label>
+        <input id="ve-terms" type="number" min="0" placeholder="30" />
+      </div>
+      <div class="form-group">
+        <label>Tax ID</label>
+        <input id="ve-taxid" type="text" placeholder="123456789" />
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <textarea id="ve-address" rows="3" placeholder="Vendor address"></textarea>
+      </div>
+      <div id="vendor-edit-form-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" id="cancel-vendor-edit-modal">Cancel</button>
+        <button type="submit" id="vendor-edit-submit-btn" class="btn-primary" style="background:#10b981;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let token = sessionStorage.getItem('ap_admin_token');
+let currentUser = null;
+let tenants = [];
+let selectedTenantId = null;
+let vendors = [];
+
+// ── Boot ─────────────────────────────────────────────────────────────────────
+async function boot() {
+  if (!token) { showLogin(); return; }
+  try {
+    currentUser = JSON.parse(sessionStorage.getItem('ap_admin_user') || 'null');
+    const data = await api('GET', '/admin/tenants');
+    tenants = data.items;
+    showApp();
+  } catch (e) {
+    showLogin();
+  }
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+function showLogin() {
+  hide('loading'); show('login-screen'); hide('admin-app');
+}
+function showApp() {
+  hide('loading'); hide('login-screen'); show('admin-app');
+  document.getElementById('admin-name').textContent = currentUser.full_name || currentUser.email;
+  renderTenantList();
+}
+
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('login-btn'), errEl = el('login-error');
+  hide('login-error');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const res = await api('POST', '/auth/login', {
+      email:    el('login-email').value.trim(),
+      password: el('login-password').value,
+    });
+    if (res.user.role !== 'admin') {
+      showErr('login-error', 'Access denied — admin role required.');
+      return;
+    }
+    token = res.access_token;
+    currentUser = res.user;
+    sessionStorage.setItem('ap_admin_token', token);
+    sessionStorage.setItem('ap_admin_user', JSON.stringify(currentUser));
+    const data = await api('GET', '/admin/tenants');
+    tenants = data.items;
+    showApp();
+  } catch (err) {
+    showErr('login-error', err.detail || 'Login failed. Check your credentials.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+
+el('logout-btn').addEventListener('click', () => {
+  token = null; currentUser = null; tenants = []; selectedTenantId = null;
+  sessionStorage.clear();
+  showLogin();
+});
+
+// ── Tenant sidebar ────────────────────────────────────────────────────────────
+function renderTenantList() {
+  const nav = el('tenant-list');
+  nav.innerHTML = '';
+  if (!tenants.length) {
+    nav.innerHTML = '<div class="no-tenants">No clients yet. Click + New to add one.</div>';
+    return;
+  }
+  tenants.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tenant-item' + (t.id === selectedTenantId ? ' active' : '');
+    btn.innerHTML =
+      `<span class="tenant-item-name">${esc(t.name)}</span>` +
+      `<span class="tenant-item-meta">${t.active_users} user${t.active_users !== 1 ? 's' : ''} · ${t.vendor_count || 0} vendor${(t.vendor_count || 0) !== 1 ? 's' : ''} · ${esc(t.slug)}</span>`;
+    btn.onclick = () => selectTenant(t.id);
+    nav.appendChild(btn);
+  });
+}
+
+async function selectTenant(id) {
+  selectedTenantId = id;
+  renderTenantList();
+  await loadTenantDetail(id);
+}
+
+async function loadTenantDetail(id) {
+  const t = tenants.find(x => x.id === id);
+  if (!t) return;
+  hide('empty-state');
+  show('tenant-detail');
+  el('detail-name').textContent = t.name;
+  el('detail-meta').textContent = `Slug: ${t.slug}  ·  Created: ${fmtDate(t.created_at)}`;
+  el('modal-tenant-name').textContent = t.name;
+
+  const tbody = el('users-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading-row">Loading users…</td></tr>';
+  hide('no-users');
+  try {
+    const data = await api('GET', `/admin/tenants/${id}/users`);
+    renderUsers(data.items);
+    await loadTenantVendors(id);
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" class="loading-row error-row">Failed to load users: ${esc(e.detail || String(e))}</td></tr>`;
+  }
+}
+
+function renderUsers(users) {
+  const tbody = el('users-tbody');
+  tbody.innerHTML = '';
+  if (!users.length) { show('no-users'); return; }
+  hide('no-users');
+  users.forEach(u => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td>${esc(u.full_name || '—')}</td>` +
+      `<td>${esc(u.email)}</td>` +
+      `<td><span class="role-badge role-${u.role}">${roleLabel(u.role)}</span></td>` +
+      `<td><span class="status-badge ${u.is_active ? 'active' : 'inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>` +
+      `<td>${fmtDate(u.created_at)}</td>` +
+      `<td>${u.is_active
+        ? `<button class="action-btn deactivate-btn" onclick="toggleUser(${u.id},false)">Deactivate</button>`
+        : `<button class="action-btn activate-btn" onclick="toggleUser(${u.id},true)">Activate</button>`
+      }</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadTenantVendors(id) {
+  const tbody = el('vendors-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" class="loading-row">Loading vendors…</td></tr>';
+  hide('no-vendors');
+  try {
+    const data = await api('GET', `/admin/tenants/${id}/vendors`);
+    vendors = data.items;
+    renderVendors(vendors);
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" class="loading-row error-row">Failed to load vendors: ${esc(e.detail || String(e))}</td></tr>`;
+  }
+}
+
+function renderVendors(vendorsList) {
+  const tbody = el('vendors-tbody');
+  tbody.innerHTML = '';
+  if (!vendorsList.length) { show('no-vendors'); return; }
+  hide('no-vendors');
+  vendorsList.forEach(v => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td>${esc(v.name)}</td>` +
+      `<td>${esc(v.email || '—')}</td>` +
+      `<td>${esc(v.phone || '—')}</td>` +
+      `<td>${v.payment_terms != null ? esc(String(v.payment_terms)) + ' days' : '—'}</td>` +
+      `<td><span class="status-badge ${v.is_active ? 'active' : 'inactive'}">${v.is_active ? 'Active' : 'Inactive'}</span></td>` +
+      `<td><button class=\"action-btn\" style=\"color:#0284c7; border-color:#bae6fd; background:#f0f9ff;\" onclick=\"editVendor(${v.id})\" title=\"Edit\">Edit</button> ` +\n      `${v.is_active\n        ? `<button class=\"action-btn deactivate-btn\" onclick=\"toggleVendor(${v.id},false)\">Deactivate</button>`\n        : `<button class=\"action-btn activate-btn\" onclick=\"toggleVendor(${v.id},true)\">Activate</button>`\n      }</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function toggleVendor(vendorId, activate) {
+  try {
+    await api('PATCH', `/admin/vendors/${vendorId}/${activate ? 'activate' : 'deactivate'}`);
+    if (selectedTenantId) await loadTenantDetail(selectedTenantId);
+    toast(activate ? 'Vendor reactivated.' : 'Vendor deactivated.');
+  } catch (err) {
+    toast(err.detail || 'Action failed.', 'error');
+  }
+}
+
+// ── Create Tenant ─────────────────────────────────────────────────────────────
+el('new-tenant-btn').addEventListener('click', () => {
+  el('form-tenant').reset();
+  hide('tenant-form-error');
+  show('modal-overlay'); show('modal-tenant'); hide('modal-user');
+  el('t-name').focus();
+});
+el('close-tenant-modal').addEventListener('click', closeModal);
+el('cancel-tenant-modal').addEventListener('click', closeModal);
+
+el('form-tenant').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('tenant-submit-btn');
+  hide('tenant-form-error');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  const body = { name: el('t-name').value.trim() };
+  const slug = el('t-slug').value.trim();
+  if (slug) body.slug = slug;
+  try {
+    const tenant = await api('POST', '/admin/tenants', body);
+    tenant.active_users = 0;
+    tenants.unshift(tenant);
+    renderTenantList();
+    closeModal();
+    toast(`Client "${tenant.name}" created.`);
+    selectTenant(tenant.id);
+  } catch (err) {
+    showErr('tenant-form-error', err.detail || 'Failed to create client.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Client';
+  }
+});
+
+// ── Create User ───────────────────────────────────────────────────────────────
+el('add-user-btn').addEventListener('click', () => {
+  el('form-user').reset();
+  hide('user-form-error');
+  show('modal-overlay'); show('modal-user'); hide('modal-tenant'); hide('modal-vendor');
+  el('u-fullname').focus();
+});
+el('close-user-modal').addEventListener('click', closeModal);
+el('cancel-user-modal').addEventListener('click', closeModal);
+
+el('add-vendor-btn').addEventListener('click', () => {
+  el('form-vendor').reset();
+  hide('vendor-form-error');
+  show('modal-overlay'); show('modal-vendor'); hide('modal-tenant'); hide('modal-user');
+  el('v-name').focus();
+});
+el('close-vendor-modal').addEventListener('click', closeModal);
+el('cancel-vendor-modal').addEventListener('click', closeModal);
+
+el('close-vendor-edit-modal').addEventListener('click', closeModal);
+el('cancel-vendor-edit-modal').addEventListener('click', closeModal);
+
+async function editVendor(vendorId) {
+  const v = vendors.find(x => x.id === vendorId);
+  if (!v) return;
+  el('form-vendor-edit').reset();
+  hide('vendor-edit-form-error');
+  el('ve-name').value = v.name || '';
+  el('ve-email').value = v.email || '';
+  el('ve-phone').value = v.phone || '';
+  el('ve-terms').value = v.payment_terms || '';
+  el('ve-taxid').value = v.tax_id || '';
+  el('ve-address').value = v.address || '';
+  el('form-vendor-edit').dataset.vendorId = vendorId;
+  show('modal-overlay'); show('modal-vendor-edit'); hide('modal-tenant'); hide('modal-user'); hide('modal-vendor');
+  el('ve-name').focus();
+}
+
+el('form-user').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('user-submit-btn');
+  hide('user-form-error');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    await api('POST', `/admin/tenants/${selectedTenantId}/users`, {
+      email:     el('u-email').value.trim(),
+      password:  el('u-password').value,
+      full_name: el('u-fullname').value.trim(),
+      role:      el('u-role').value,
+    });
+    const idx = tenants.findIndex(t => t.id === selectedTenantId);
+    if (idx >= 0) tenants[idx].active_users++;
+    renderTenantList();
+    closeModal();
+    toast('User created. Share the email and password with the client.');
+    await loadTenantDetail(selectedTenantId);
+  } catch (err) {
+    showErr('user-form-error', err.detail || 'Failed to create user.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create User';
+  }
+});
+
+el('form-vendor').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('vendor-submit-btn');
+  hide('vendor-form-error');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    await api('POST', `/admin/tenants/${selectedTenantId}/vendors`, {
+      name:          el('v-name').value.trim(),
+      email:         el('v-email').value.trim() || undefined,
+      phone:         el('v-phone').value.trim() || undefined,
+      tax_id:        el('v-taxid').value.trim() || undefined,
+      address:       el('v-address').value.trim() || undefined,
+      payment_terms: parseInt(el('v-terms').value, 10) || 30,
+    });
+    const idx = tenants.findIndex(t => t.id === selectedTenantId);
+    if (idx >= 0) tenants[idx].vendor_count = (tenants[idx].vendor_count || 0) + 1;
+    renderTenantList();
+    closeModal();
+    toast('Vendor added successfully.');
+    await loadTenantDetail(selectedTenantId);
+  } catch (err) {
+    showErr('vendor-form-error', err.detail || 'Failed to create vendor.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Vendor';
+  }
+});
+
+el('form-vendor-edit').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('vendor-edit-submit-btn');
+  const vendorId = parseInt(el('form-vendor-edit').dataset.vendorId, 10);
+  hide('vendor-edit-form-error');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await api('PATCH', `/admin/vendors/${vendorId}`, {
+      name:          el('ve-name').value.trim(),
+      email:         el('ve-email').value.trim() || undefined,
+      phone:         el('ve-phone').value.trim() || undefined,
+      tax_id:        el('ve-taxid').value.trim() || undefined,
+      address:       el('ve-address').value.trim() || undefined,
+      payment_terms: el('ve-terms').value ? parseInt(el('ve-terms').value, 10) : undefined,
+    });
+    closeModal();
+    toast('Vendor updated successfully.');
+    if (selectedTenantId) await loadTenantDetail(selectedTenantId);
+  } catch (err) {
+    showErr('vendor-edit-form-error', err.detail || 'Failed to update vendor.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Changes';
+  }
+});
+
+// ── Toggle active ─────────────────────────────────────────────────────────────
+async function toggleUser(userId, activate) {
+  try {
+    await api('PATCH', `/admin/users/${userId}/${activate ? 'activate' : 'deactivate'}`);
+    const idx = tenants.findIndex(t => t.id === selectedTenantId);
+    if (idx >= 0) tenants[idx].active_users += activate ? 1 : -1;
+    renderTenantList();
+    toast(activate ? 'User access restored.' : 'User access removed.');
+    await loadTenantDetail(selectedTenantId);
+  } catch (err) {
+    toast(err.detail || 'Action failed.', 'error');
+  }
+}
+
+// ── Modal helpers ─────────────────────────────────────────────────────────────
+el('modal-overlay').addEventListener('click', e => {
+  if (e.target === el('modal-overlay')) closeModal();
+});
+function closeModal() { hide('modal-overlay'); }
+
+// ── API ───────────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(json.detail || res.statusText);
+    err.status = res.status; err.detail = json.detail || res.statusText;
+    throw err;
+  }
+  return json;
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+const el = id => document.getElementById(id);
+const show = id => el(id).classList.remove('hidden');
+const hide = id => el(id).classList.add('hidden');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtDate = s => s ? new Date(s).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+const roleLabel = r => ({ ap_manager:'AP Manager', clerk:'Clerk', admin:'Admin' }[r] || r);
+const showErr = (id, msg) => { el(id).textContent = msg; show(id); };
+
+let toastTimer;
+function toast(msg, type = 'success') {
+  const t = el('toast');
+  t.textContent = msg;
+  t.className = `toast toast-${type}`;
+  show('toast');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => hide('toast'), 3500);
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+boot();
+</script>
+</body>
+</html>
+

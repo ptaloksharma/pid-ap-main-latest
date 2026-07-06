@@ -1,0 +1,131 @@
+version: '3.8'
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:15
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: ap_studio
+      POSTGRES_USER: apstudio
+      POSTGRES_PASSWORD: localpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apstudio -d ap_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── LocalStack (S3 + SQS) ─────────────────────────────────────────────────
+  localstack:
+    image: localstack/localstack:3
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs
+      - AWS_DEFAULT_REGION=eu-central-1
+    volumes:
+      - localstack_data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:4566/_localstack/health | grep -q '\"s3\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ── LocalStack Init (creates bucket + queue after LocalStack is ready) ─────
+  localstack-init:
+    image: amazon/aws-cli:latest
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=eu-central-1
+    volumes:
+      - ./scripts/localstack_init.sh:/init.sh
+    entrypoint: ["/bin/sh", "/init.sh"]
+    depends_on:
+      localstack:
+        condition: service_healthy
+
+  # ── DB Migration (runs once then exits) ───────────────────────────────────
+  migration:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: >
+      sh -c "
+        python db/migrate.py &&
+        python db/migrate_api.py &&
+        python db/migrate_ingestion_queue.py &&
+        python db/migrate_coding.py &&
+        python db/migrate_tenants.py &&
+        python db/migrate_telemetry.py
+      "
+    env_file: .env.local
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ── DB Seed (creates default users, vendors, and vendor logins — runs once then exits) ──
+  # data/seed_acme.py also runs each invoice through validate_invoice() + apply_coding_to_invoice(),
+  # which calls the real Claude API (~5 min, needs ANTHROPIC_API_KEY) — but every insert uses
+  # ON CONFLICT DO NOTHING and already-processed invoices are skipped, so this is only expensive
+  # on a genuinely fresh database, not on every restart.
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: >
+      sh -c "
+        python db/seed_users.py &&
+        python data/seed_acme.py &&
+        python db/seed_vendor_users.py
+      "
+    env_file: .env.local
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+
+  # ── API ───────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file: .env.local
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack-init:
+        condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
+
+  # ── SQS Worker ────────────────────────────────────────────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    env_file: .env.local
+    environment:
+      - AWS_REGION=eu-central-1
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_S3_BUCKET=ap-studio-invoices
+      - AWS_SQS_QUEUE_URL=http://localstack:4566/000000000000/ap-studio-invoices-queue
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack-init:
+        condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  localstack_data:

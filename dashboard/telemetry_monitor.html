@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>πd AP — Platform Telemetry</title>
+<style>
+:root {
+  --surface-1:      #fcfcfb;
+  --page:           #f9f9f7;
+  --text-primary:   #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted:     #898781;
+  --gridline:       #e1e0d9;
+  --baseline:       #c3c2b7;
+  --border:         rgba(11,11,11,0.10);
+  --series-1:       #2a78d6; /* blue   — input tokens */
+  --series-2:       #1baf7a; /* aqua   — output tokens */
+  --status-good:     #0ca30c;
+  --status-warning:  #fab219;
+  --status-serious:  #ec835a;
+  --status-critical: #d03b3b;
+  --brand: #6d28d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-1:      #1a1a19;
+    --page:           #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --series-1:       #3987e5;
+    --series-2:       #199e70;
+    --status-good:     #0ca30c;
+    --status-warning:  #fab219;
+    --status-serious:  #ec835a;
+    --status-critical: #d03b3b;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  background: var(--page);
+}
+.hidden { display: none !important; }
+button { cursor: pointer; font-family: inherit; }
+table { border-collapse: collapse; width: 100%; }
+
+/* ── Login ── */
+#login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 36px 40px; width: 360px; box-shadow: 0 2px 12px rgba(0,0,0,.12);
+}
+.login-brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 22px; }
+.brand-tag {
+  font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: #fff; background: var(--brand); padding: 2px 7px; border-radius: 4px;
+}
+.login-card h2 { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.login-card label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+.login-card input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 13px; color: var(--text-primary); background: var(--page); margin-bottom: 14px;
+}
+.login-card input:focus { outline: none; border-color: var(--brand); }
+.login-card button[type=submit] {
+  width: 100%; padding: 9px; background: var(--brand); color: #fff; border: none;
+  border-radius: 6px; font-size: 13.5px; font-weight: 600; margin-top: 4px;
+}
+.login-card button[type=submit]:disabled { opacity: .6; cursor: not-allowed; }
+.login-error { color: var(--status-critical); font-size: 12px; margin-bottom: 10px; }
+
+/* ── App shell ── */
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+header.top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface-1);
+  position: sticky; top: 0; z-index: 5;
+}
+.top-left { display: flex; align-items: center; gap: 10px; }
+.top-left h1 { font-size: 15px; font-weight: 700; }
+.top-right { display: flex; align-items: center; gap: 14px; }
+.poll-status { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.poll-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-good); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+select, .btn {
+  font-size: 12.5px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--page); color: var(--text-primary);
+}
+.btn.logout { color: var(--status-critical); }
+
+main { flex: 1; padding: 22px 24px 40px; max-width: 1280px; width: 100%; margin: 0 auto; }
+section { margin-bottom: 26px; }
+.section-title {
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text-muted); margin-bottom: 10px;
+}
+
+/* ── Stat tiles ── */
+.tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 18px;
+}
+.tile .label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+.tile .value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ── Panels ── */
+.panel {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+}
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.panel-header h2 { font-size: 13.5px; font-weight: 700; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+
+.empty-state { padding: 34px 10px; text-align: center; color: var(--text-muted); font-size: 12.5px; }
+
+/* ── Chart ── */
+.chart-wrap { position: relative; }
+svg.chart { width: 100%; height: 220px; display: block; overflow: visible; }
+.gridline { stroke: var(--gridline); stroke-width: 1; }
+.baseline { stroke: var(--baseline); stroke-width: 1; }
+.axis-label { fill: var(--text-muted); font-size: 10.5px; font-family: inherit; }
+.bar-input { fill: var(--series-1); }
+.bar-output { fill: var(--series-2); }
+.chart-tooltip {
+  position: absolute; pointer-events: none; background: var(--text-primary); color: var(--page);
+  font-size: 11.5px; padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s;
+  white-space: nowrap; transform: translate(-50%, -110%); z-index: 10;
+}
+
+/* ── Tables ── */
+th, td { text-align: left; padding: 8px 10px; font-size: 12.5px; border-bottom: 1px solid var(--gridline); }
+th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; color: var(--text-muted); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+th.num { text-align: right; }
+tr.exc-row { cursor: pointer; }
+tr.exc-row:hover { background: rgba(208,59,59,0.05); }
+.badge {
+  display: inline-block; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  background: rgba(208,59,59,0.12); color: var(--status-critical);
+}
+.stack-trace {
+  display: none; background: var(--page); border: 1px solid var(--border); border-radius: 6px;
+  padding: 12px; margin: 0 0 8px; font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 11.5px; white-space: pre-wrap; word-break: break-word; color: var(--text-secondary);
+}
+.stack-trace.open { display: block; }
+.corr-id { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11px; color: var(--text-muted); }
+
+.exceptions-panel { border-color: rgba(208,59,59,0.35); }
+
+.portal-links {
+  display: flex; gap: 18px; justify-content: center;
+  padding: 14px 0 6px; margin-top: 4px;
+}
+.portal-links a { font-size: 12px; color: var(--text-muted); text-decoration: none; }
+.portal-links a:hover { color: var(--brand); text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">πd AP <span class="brand-tag">Telemetry</span></div>
+    <h2>Sign in</h2>
+    <div id="login-error" class="login-error hidden"></div>
+    <form id="login-form">
+      <label>Email</label>
+      <input id="login-email" type="email" required autocomplete="username" />
+      <label>Password</label>
+      <input id="login-password" type="password" required autocomplete="current-password" />
+      <button id="login-btn" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-left">
+      <h1>Platform Telemetry</h1>
+    </div>
+    <div class="top-right">
+      <label for="hours-select" style="font-size:11.5px; color: var(--text-secondary);">Window</label>
+      <select id="hours-select">
+        <option value="6">Last 6 hours</option>
+        <option value="24" selected>Last 24 hours</option>
+        <option value="72">Last 3 days</option>
+        <option value="168">Last 7 days</option>
+      </select>
+      <div class="poll-status"><span class="poll-dot"></span><span id="poll-label">live</span></div>
+      <button class="btn logout" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">Token Spend</div>
+      <div class="tile-grid">
+        <div class="tile"><div class="label">Input tokens</div><div class="value" id="tile-input">—</div></div>
+        <div class="tile"><div class="label">Output tokens</div><div class="value" id="tile-output">—</div></div>
+        <div class="tile"><div class="label">Estimated cost</div><div class="value" id="tile-cost">—</div><div class="sub">USD, approximate</div></div>
+        <div class="tile"><div class="label">Requests logged</div><div class="value" id="tile-requests">—</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Model execution over time</h2>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--series-1)"></span>Input tokens</div>
+            <div class="legend-item"><span class="legend-swatch" style="background:var(--series-2)"></span>Output tokens</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg class="chart" id="chart-svg" viewBox="0 0 960 220" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="chart-tooltip"></div>
+        </div>
+        <div id="chart-empty" class="empty-state hidden">
+          No token usage recorded yet. This chart populates automatically once agents start
+          calling <code>db/telemetry.py:write_token_usage</code> — e.g. the extraction agent's
+          Claude vision fallback.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <div class="panel-header"><h2>Token spend by tenant</h2></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tenant</th><th class="num">Requests</th><th class="num">Input tokens</th>
+              <th class="num">Output tokens</th><th class="num">Est. cost (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="tenant-tbody"></tbody>
+        </table>
+        <div id="tenant-empty" class="empty-state hidden">No tenant-level token usage recorded yet.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel exceptions-panel">
+        <div class="panel-header">
+          <h2>Intercepted exceptions</h2>
+          <span class="badge" id="exc-count-badge">0 recent</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th><th>Agent module</th><th>Error type</th><th>Tenant</th><th>Correlation ID</th>
+            </tr>
+          </thead>
+          <tbody id="exc-tbody"></tbody>
+        </table>
+        <div id="exc-empty" class="empty-state hidden">No exceptions intercepted in this window. That's good.</div>
+      </div>
+    </section>
+
+    <footer class="portal-links">
+      <a href="/" target="_blank" rel="noopener">↗ Client Portal</a>
+      <a href="/vendor" target="_blank" rel="noopener">↗ Vendor Portal</a>
+      <a href="/admin-portal" target="_blank" rel="noopener">↗ Admin Portal</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+const POLL_MS = 15000;
+let token = sessionStorage.getItem('ap_admin_token') || null;
+let pollTimer = null;
+
+function el(id) { return document.getElementById(id); }
+function show(id) { el(id).classList.remove('hidden'); }
+function hide(id) { el(id).classList.add('hidden'); }
+function fmtInt(n) { return Number(n || 0).toLocaleString('en-US'); }
+function fmtUsd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); }
+function fmtTime(iso) { return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+
+async function api(method, path, body) {
+  const opts = { method, headers: {} };
+  if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+  if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 15000);
+  opts.signal = controller.signal;
+  try {
+    const res = await fetch(path, opts);
+    clearTimeout(t);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(json.detail || res.statusText);
+      err.status = res.status; err.detail = json.detail || res.statusText;
+      throw err;
+    }
+    return json;
+  } catch (e) {
+    clearTimeout(t);
+    throw e;
+  }
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────
+function showLogin() { hide('app'); show('login-screen'); if (pollTimer) clearInterval(pollTimer); }
+function showApp() { hide('login-screen'); show('app'); startPolling(); }
+
+el('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = el('login-btn');
+  hide('login-error');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await api('POST', '/auth/login', {
+      email: el('login-email').value.trim(),
+      password: el('login-password').value,
+    });
+    if (res.user.role !== 'admin') {
+      throw { detail: 'Access denied — admin role required for telemetry.' };
+    }
+    token = res.access_token;
+    sessionStorage.setItem('ap_admin_token', token);
+    sessionStorage.setItem('ap_admin_user', JSON.stringify(res.user));
+    showApp();
+  } catch (err) {
+    el('login-error').textContent = err.detail || 'Login failed. Check your credentials.';
+    show('login-error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+
+el('logout-btn').addEventListener('click', () => {
+  token = null;
+  sessionStorage.removeItem('ap_admin_token');
+  sessionStorage.removeItem('ap_admin_user');
+  showLogin();
+});
+
+el('hours-select').addEventListener('change', loadAll);
+
+// ── Chart (grouped bars, input/output tokens per hour) ─────────────────────
+function renderChart(timeseries) {
+  const svg = el('chart-svg');
+  svg.innerHTML = '';
+  if (!timeseries.length) { show('chart-empty'); return; }
+  hide('chart-empty');
+
+  const W = 960, H = 220, padL = 40, padB = 22, padT = 10;
+  const plotW = W - padL - 10, plotH = H - padT - padB;
+  const maxVal = Math.max(1, ...timeseries.map(d => Math.max(Number(d.input_tokens), Number(d.output_tokens))));
+  const groupW = plotW / timeseries.length;
+  const barW = Math.max(3, Math.min(18, groupW * 0.32));
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // gridlines (4 bands)
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH - (plotH * i / 4);
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', padL); line.setAttribute('x2', W - 5);
+    line.setAttribute('y1', y); line.setAttribute('y2', y);
+    line.setAttribute('class', i === 0 ? 'baseline' : 'gridline');
+    svg.appendChild(line);
+    const label = document.createElementNS(ns, 'text');
+    label.setAttribute('x', padL - 6); label.setAttribute('y', y + 3);
+    label.setAttribute('text-anchor', 'end'); label.setAttribute('class', 'axis-label');
+    label.textContent = fmtInt(Math.round(maxVal * i / 4));
+    svg.appendChild(label);
+  }
+
+  const tooltip = el('chart-tooltip');
+  const wrap = svg.parentElement;
+
+  timeseries.forEach((d, i) => {
+    const cx = padL + groupW * i + groupW / 2;
+    const series = [
+      { key: 'input_tokens', cls: 'bar-input', dx: -barW / 2 - 1 },
+      { key: 'output_tokens', cls: 'bar-output', dx: barW / 2 + 1 },
+    ];
+    series.forEach(s => {
+      const val = Number(d[s.key]);
+      const barH = plotH * (val / maxVal);
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', cx + s.dx - barW / 2);
+      rect.setAttribute('y', padT + plotH - barH);
+      rect.setAttribute('width', barW);
+      rect.setAttribute('height', Math.max(barH, val > 0 ? 2 : 0));
+      rect.setAttribute('rx', 3);
+      rect.setAttribute('class', s.cls);
+      rect.addEventListener('mousemove', ev => {
+        const r = wrap.getBoundingClientRect();
+        tooltip.style.left = (ev.clientX - r.left) + 'px';
+        tooltip.style.top = (ev.clientY - r.top) + 'px';
+        tooltip.textContent = `${fmtTime(d.bucket)} — ${s.key === 'input_tokens' ? 'Input' : 'Output'}: ${fmtInt(val)}`;
+        tooltip.style.opacity = 1;
+      });
+      rect.addEventListener('mouseleave', () => { tooltip.style.opacity = 0; });
+      svg.appendChild(rect);
+    });
+
+    if (i % Math.ceil(timeseries.length / 8 || 1) === 0) {
+      const label = document.createElementNS(ns, 'text');
+      label.setAttribute('x', cx); label.setAttribute('y', H - 4);
+      label.setAttribute('text-anchor', 'middle'); label.setAttribute('class', 'axis-label');
+      label.textContent = new Date(d.bucket).toLocaleTimeString('en-US', { hour: 'numeric' });
+      svg.appendChild(label);
+    }
+  });
+}
+
+// ── Data loaders ─────────────────────────────────────────────────────────
+async function loadTokens() {
+  const hours = el('hours-select').value;
+  const data = await api('GET', `/api/telemetry/tokens?hours=${hours}`);
+  el('tile-input').textContent = fmtInt(data.summary.input_tokens);
+  el('tile-output').textContent = fmtInt(data.summary.output_tokens);
+  el('tile-cost').textContent = fmtUsd(data.summary.estimated_cost_usd);
+  el('tile-requests').textContent = fmtInt(data.summary.request_count);
+
+  renderChart(data.timeseries);
+
+  const tbody = el('tenant-tbody');
+  tbody.innerHTML = '';
+  if (!data.by_tenant.length) {
+    show('tenant-empty');
+  } else {
+    hide('tenant-empty');
+    data.by_tenant.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(row.tenant_name)}</td>
+        <td class="num">${fmtInt(row.request_count)}</td>
+        <td class="num">${fmtInt(row.input_tokens)}</td>
+        <td class="num">${fmtInt(row.output_tokens)}</td>
+        <td class="num">${fmtUsd(row.estimated_cost_usd)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+async function loadExceptions() {
+  const data = await api('GET', '/api/telemetry/exceptions?limit=100');
+  el('exc-count-badge').textContent = `${data.count} recent`;
+  const tbody = el('exc-tbody');
+  tbody.innerHTML = '';
+  if (!data.exceptions.length) {
+    show('exc-empty');
+    return;
+  }
+  hide('exc-empty');
+  data.exceptions.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.className = 'exc-row';
+    tr.innerHTML = `
+      <td>${fmtTime(row.created_at)}</td>
+      <td>${escapeHtml(row.agent_module)}</td>
+      <td><span class="badge">${escapeHtml(row.error_type || 'Error')}</span></td>
+      <td>${escapeHtml(row.tenant_name || '—')}</td>
+      <td class="corr-id">${escapeHtml(row.correlation_id || '—')}</td>`;
+
+    const traceRow = document.createElement('tr');
+    const traceCell = document.createElement('td');
+    traceCell.colSpan = 5;
+    traceCell.style.border = 'none'; traceCell.style.padding = '0 0 8px';
+    const pre = document.createElement('div');
+    pre.className = 'stack-trace';
+    pre.textContent = `${row.error_message || ''}\n\n${row.stack_trace || 'No stack trace captured.'}`;
+    traceCell.appendChild(pre);
+    traceRow.appendChild(traceCell);
+
+    tr.addEventListener('click', () => pre.classList.toggle('open'));
+
+    tbody.appendChild(tr);
+    tbody.appendChild(traceRow);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+async function loadAll() {
+  try {
+    await Promise.all([loadTokens(), loadExceptions()]);
+    el('poll-label').textContent = 'live — updated ' + new Date().toLocaleTimeString('en-US');
+  } catch (err) {
+    if (err.status === 401 || err.status === 403) { showLogin(); return; }
+    el('poll-label').textContent = 'polling error: ' + (err.detail || err.message || 'unknown');
+  }
+}
+
+function startPolling() {
+  loadAll();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(loadAll, POLL_MS);
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────────
+(function boot() {
+  if (token) showApp(); else showLogin();
+})();
+</script>
+</body>
+</html>
